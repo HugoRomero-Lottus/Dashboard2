@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Cumplimiento · Lottus Education</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --teal-900: #0A3B3A;
+  --teal-800: #0D4F4A;
+  --teal-700: #0F766E;
+  --teal-600: #14B8A6;
+  --teal-500: #2DD4BF;
+  --teal-100: #CCFBF1;
+  --teal-50:  #F0FDFA;
+
+  --amber-700: #B45309;
+  --amber-600: #D97706;
+  --amber-500: #F59E0B;
+  --amber-100: #FEF3C7;
+
+  --rose-700: #BE123C;
+  --rose-600: #E11D48;
+  --rose-500: #F43F5E;
+  --rose-100: #FFE4E6;
+
+  --emerald-700: #047857;
+  --emerald-600: #059669;
+  --emerald-500: #10B981;
+  --emerald-100: #D1FAE5;
+
+  --orange-600: #EA580C;
+  --orange-500: #F97316;
+  --orange-100: #FFEDD5;
+
+  --stone-950: #0C0A09;
+  --stone-900: #1C1917;
+  --stone-800: #292524;
+  --stone-700: #44403C;
+  --stone-600: #57534E;
+  --stone-500: #78716C;
+  --stone-400: #A8A29E;
+  --stone-300: #D6D3D1;
+  --stone-200: #E7E5E4;
+  --stone-100: #F5F5F4;
+  --stone-50:  #FAFAF9;
+
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --ink: var(--stone-900);
+  --muted: var(--stone-500);
+  --line: var(--stone-200);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Manrope', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(15, 118, 110, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(217, 119, 6, 0.03) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrapper { position: relative; z-index: 1; }
+
+/* HEADER */
+.site-header {
+  background: var(--teal-900);
+  color: #fff;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--teal-800);
+}
+.header-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--teal-500), var(--teal-700));
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 4px 12px rgba(0,0,0,0.25);
+}
+.brand-mark svg { width: 22px; height: 22px; color: #fff; }
+.brand-text { display: flex; flex-direction: column; }
+.brand-name {
+  font-family: 'Fraunces', serif;
+  font-size: 19px; font-weight: 600;
+  letter-spacing: -0.02em; line-height: 1.1;
+}
+.brand-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.header-meta {
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  display: none;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 900px) { .header-meta { display: block; } }
+
+/* TABS */
+.page-tabs {
+  background: var(--teal-800);
+  padding: 0 32px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  justify-content: center;
+}
+.page-tabs-inner {
+  max-width: 1320px;
+  width: 100%;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.65);
+  padding: 14px 24px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-bottom: 3px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.tab-btn:hover {
+  color: rgba(255,255,255,0.9);
+  background: rgba(255,255,255,0.04);
+}
+.tab-btn.active {
+  color: #fff;
+  border-bottom-color: var(--teal-500);
+  background: rgba(255,255,255,0.05);
+}
+.tab-btn svg { width: 16px; height: 16px; }
+.tab-count {
+  font-size: 11px;
+  background: rgba(255,255,255,0.12);
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tab-btn.active .tab-count {
+  background: var(--teal-500);
+  color: var(--teal-900);
+}
+
+/* PERIODO */
+.period-strip {
+  background: linear-gradient(90deg, var(--teal-800) 0%, var(--teal-700) 100%);
+  color: rgba(255,255,255,0.95);
+  padding: 14px 32px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.period-strip strong { font-weight: 700; color: #fff; margin: 0 6px; }
+.period-strip .sep { opacity: 0.4; margin: 0 12px; }
+
+/* FILTROS */
+.filters-section {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 32px 0;
+}
+.filters-header {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.filters-header-text { flex: 1; min-width: 240px; }
+.filters-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal-700);
+  margin-bottom: 6px;
+}
+.filters-title {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0;
+}
+.filters-title em { font-style: italic; color: var(--teal-700); }
+
+.btn-clear {
+  background: var(--surface);
+  color: var(--stone-700);
+  border: 1.5px solid var(--stone-200);
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.18s;
+}
+.btn-clear:hover:not(:disabled) {
+  border-color: var(--stone-400);
+  background: var(--stone-50);
+}
+.btn-clear svg { width: 14px; height: 14px; }
+.btn-clear:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  background: var(--surface);
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+@media (min-width: 768px) {
+  .filters-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 20px;
+  }
+}
+
+.filter-group { display: flex; flex-direction: column; gap: 6px; }
+.filter-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--stone-600);
+  letter-spacing: 0.02em;
+}
+.filter-num {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--teal-700);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+.filter-select-wrap { position: relative; }
+.filter-select {
+  width: 100%;
+  padding: 13px 40px 13px 14px;
+  border: 1.5px solid var(--stone-200);
+  border-radius: 10px;
+  background: var(--stone-50);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: all 0.18s;
+  text-overflow: ellipsis;
+}
+.filter-select:hover:not(:disabled) {
+  border-color: var(--teal-600);
+  background: #fff;
+}
+.filter-select:focus {
+  outline: none;
+  border-color: var(--teal-700);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+}
+.filter-select-wrap::after {
+  content: '';
+  position: absolute;
+  right: 16px; top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 7px; height: 7px;
+  border-right: 2px solid var(--stone-500);
+  border-bottom: 2px solid var(--stone-500);
+  pointer-events: none;
+  margin-top: -3px;
+}
+
+/* DASHBOARD */
+.dashboard {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+}
+
+/* SCOPE PILL */
+.scope-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--teal-50);
+  color: var(--teal-700);
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+  border: 1px solid var(--teal-100);
+  flex-wrap: wrap;
+}
+.scope-pill svg { width: 14px; height: 14px; flex-shrink: 0; }
+.scope-pill .pill-sep { opacity: 0.5; }
+
+/* KPIs */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+@media (min-width: 768px) {
+  .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.05);
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--teal-600);
+}
+.kpi-card.kpi-meta::before     { background: linear-gradient(90deg, var(--teal-600), var(--teal-500)); }
+.kpi-card.kpi-cump::before     { background: linear-gradient(90deg, var(--orange-500), var(--orange-600)); }
+.kpi-card.kpi-asesores::before { background: linear-gradient(90deg, var(--amber-500), var(--amber-600)); }
+.kpi-card.kpi-pct::before      { background: linear-gradient(90deg, var(--emerald-500), var(--emerald-600)); }
+.kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.kpi-value {
+  font-size: 36px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1;
+}
+.kpi-value.serif {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: 38px;
+  letter-spacing: -0.02em;
+}
+.kpi-value.colored.v-red    { color: var(--rose-600); }
+.kpi-value.colored.v-amber  { color: var(--amber-700); }
+.kpi-value.colored.v-orange { color: var(--orange-600); }
+.kpi-value.colored.v-green  { color: var(--emerald-700); }
+.kpi-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.kpi-sub strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* DISTRIBUCIÓN */
+.distribution {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px 26px;
+  margin-bottom: 24px;
+}
+.distribution-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.distribution-title {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+.distribution-meta { font-size: 12px; color: var(--muted); }
+.distribution-meta strong { color: var(--ink); font-weight: 700; }
+
+.dist-bar {
+  display: flex;
+  height: 28px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+  background: var(--stone-100);
+}
+.dist-bar-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.95);
+  font-variant-numeric: tabular-nums;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dist-bar-segment.r-red    { background: linear-gradient(90deg, var(--rose-500), var(--rose-600)); }
+.dist-bar-segment.r-amber  { background: linear-gradient(90deg, var(--amber-500), var(--amber-600)); }
+.dist-bar-segment.r-orange { background: linear-gradient(90deg, var(--orange-500), var(--orange-600)); }
+.dist-bar-segment.r-green  { background: linear-gradient(90deg, var(--emerald-500), var(--emerald-600)); }
+
+.dist-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (min-width: 700px) {
+  .dist-legend { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+}
+.dist-legend-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--stone-50);
+  position: relative;
+  overflow: hidden;
+}
+.dist-legend-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 3px;
+}
+.dist-legend-item.r-red::before    { background: var(--rose-500); }
+.dist-legend-item.r-amber::before  { background: var(--amber-500); }
+.dist-legend-item.r-orange::before { background: var(--orange-500); }
+.dist-legend-item.r-green::before  { background: var(--emerald-500); }
+.dist-legend-range {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.dist-legend-item.r-red    .dist-legend-range { color: var(--rose-700); }
+.dist-legend-item.r-amber  .dist-legend-range { color: var(--amber-700); }
+.dist-legend-item.r-orange .dist-legend-range { color: var(--orange-600); }
+.dist-legend-item.r-green  .dist-legend-range { color: var(--emerald-700); }
+.dist-legend-num {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1.05;
+}
+.dist-legend-pct {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* BREAKDOWN */
+.breakdown {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px 26px;
+  margin-bottom: 24px;
+}
+.breakdown-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.breakdown-title {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.breakdown-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--stone-100);
+}
+.breakdown-row:last-child { border-bottom: none; }
+@media (min-width: 700px) {
+  .breakdown-row { grid-template-columns: 1.4fr 0.7fr 2fr 0.8fr; align-items: center; gap: 14px; }
+}
+.breakdown-name {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.breakdown-name-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.breakdown-num {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--stone-700);
+  font-weight: 500;
+}
+.breakdown-num strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.breakdown-bar {
+  position: relative;
+  height: 10px;
+  background: var(--stone-100);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.breakdown-bar-fill {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.breakdown-bar-fill.f-red    { background: linear-gradient(90deg, var(--rose-500), var(--rose-600)); }
+.breakdown-bar-fill.f-amber  { background: linear-gradient(90deg, var(--amber-500), var(--amber-600)); }
+.breakdown-bar-fill.f-orange { background: linear-gradient(90deg, var(--orange-500), var(--orange-600)); }
+.breakdown-bar-fill.f-green  { background: linear-gradient(90deg, var(--emerald-500), var(--emerald-600)); }
+.breakdown-pct {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.breakdown-pct.v-red { color: var(--rose-600); }
+.breakdown-pct.v-amber { color: var(--amber-700); }
+.breakdown-pct.v-orange { color: var(--orange-600); }
+.breakdown-pct.v-green { color: var(--emerald-700); }
+
+/* TABLA */
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+}
+.table-head {
+  padding: 22px 26px 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.table-title {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+.table-meta { font-size: 12px; color: var(--muted); }
+.table-meta strong { color: var(--ink); font-weight: 700; }
+.table-search-wrap {
+  padding: 14px 26px;
+  border-bottom: 1px solid var(--line);
+  background: var(--stone-50);
+}
+.table-search {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--stone-200);
+  border-radius: 10px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  transition: all 0.18s;
+}
+.table-search:focus {
+  outline: none;
+  border-color: var(--teal-700);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+}
+.table-scroll {
+  overflow-x: auto;
+  max-height: 560px;
+  overflow-y: auto;
+}
+table.asesores-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 880px;
+}
+table.asesores-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--stone-50);
+  border-bottom: 2px solid var(--line);
+  padding: 11px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--stone-700);
+  white-space: nowrap;
+  z-index: 1;
+  cursor: pointer;
+  user-select: none;
+}
+table.asesores-table thead th:hover { background: var(--stone-100); }
+table.asesores-table thead th.sortable::after {
+  content: ' ⇅';
+  opacity: 0.3;
+  font-size: 10px;
+  margin-left: 2px;
+}
+table.asesores-table thead th.sort-asc::after  { content: ' ↑'; opacity: 1; color: var(--teal-700); }
+table.asesores-table thead th.sort-desc::after { content: ' ↓'; opacity: 1; color: var(--teal-700); }
+table.asesores-table tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--stone-100);
+  color: var(--stone-700);
+  vertical-align: middle;
+}
+table.asesores-table tbody tr:hover { background: var(--stone-50); }
+table.asesores-table tbody tr:last-child td { border-bottom: none; }
+td.col-name { font-weight: 700; color: var(--ink); }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+td.center { text-align: center; }
+
+.cump-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cump-badge.b-red    { background: var(--rose-100);    color: var(--rose-700); }
+.cump-badge.b-amber  { background: var(--amber-100);   color: var(--amber-700); }
+.cump-badge.b-orange { background: var(--orange-100);  color: var(--orange-600); }
+.cump-badge.b-green  { background: var(--emerald-100); color: var(--emerald-700); }
+.cump-badge .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.tipo-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--stone-100);
+  color: var(--stone-700);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.empty-state {
+  padding: 60px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty-state svg { width: 48px; height: 48px; color: var(--stone-300); margin-bottom: 12px; }
+.empty-state h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 20px;
+  margin: 0 0 6px;
+  color: var(--stone-700);
+}
+.empty-state p { margin: 0; font-size: 13px; }
+
+.legal-note {
+  background: var(--amber-100);
+  border: 1px solid #FDE68A;
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: var(--amber-700);
+  line-height: 1.5;
+  margin-top: 24px;
+}
+.legal-note svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; color: var(--amber-600); }
+
+.site-footer {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .site-header { padding: 16px 20px; }
+  .page-tabs { padding: 0 12px; }
+  .tab-btn { padding: 12px 14px; font-size: 13px; }
+  .period-strip { padding: 12px 20px; font-size: 12px; }
+  .period-strip .sep { display: none; }
+  .period-strip > span { display: block; margin: 2px 0; }
+  .filters-section, .dashboard, .site-footer { padding-left: 20px; padding-right: 20px; }
+  .filters-title { font-size: 22px; }
+  .kpi-value { font-size: 30px; }
+  .kpi-value.serif { font-size: 32px; }
+}
+
+.fade-in { animation: fadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========= BOTÓN ACTUALIZAR + HEADER ACTIONS ========= */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.upload-btn {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.18);
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.2s;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.upload-btn:hover {
+  background: rgba(255,255,255,0.18);
+  border-color: rgba(255,255,255,0.35);
+}
+.upload-btn svg { width: 15px; height: 15px; }
+#excel-upload { display: none; }
+
+/* ========= MODAL DE CONTRASEÑA ========= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 10, 9, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-out;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 28px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+  border: 1px solid var(--line);
+  position: relative;
+  animation: modalSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes modalSlide {
+  from { opacity: 0; transform: translateY(-20px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--stone-100);
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: var(--stone-600);
+  transition: all 0.18s;
+}
+.modal-close:hover { background: var(--stone-200); color: var(--ink); }
+.modal-close svg { width: 16px; height: 16px; }
+.modal-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--teal-500), var(--teal-700));
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 20px rgba(15, 118, 110, 0.25);
+}
+.modal-icon svg { width: 26px; height: 26px; color: #fff; }
+.modal-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.modal-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 22px;
+  line-height: 1.5;
+}
+.modal-field { margin-bottom: 16px; }
+.modal-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--stone-700);
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.modal-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--stone-200);
+  border-radius: 10px;
+  background: var(--stone-50);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: all 0.18s;
+}
+.modal-input:focus {
+  outline: none;
+  border-color: var(--teal-700);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+.modal-input.error {
+  border-color: var(--rose-500);
+  background: var(--rose-100);
+}
+.modal-input.error:focus {
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15);
+}
+.modal-error {
+  font-size: 12px;
+  color: var(--rose-700);
+  margin-top: 6px;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.modal-error.show { display: flex; }
+.modal-error svg { width: 14px; height: 14px; flex-shrink: 0; }
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.modal-btn {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1.5px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.modal-btn-primary {
+  background: var(--teal-700);
+  color: #fff;
+}
+.modal-btn-primary:hover:not(:disabled) { background: var(--teal-800); }
+.modal-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.modal-btn-secondary {
+  background: var(--stone-100);
+  color: var(--stone-700);
+  border-color: var(--stone-200);
+}
+.modal-btn-secondary:hover { background: var(--stone-200); }
+.modal-step { display: none; }
+.modal-step.active { display: block; }
+
+.file-drop-zone {
+  border: 2px dashed var(--stone-300);
+  border-radius: 14px;
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--stone-50);
+}
+.file-drop-zone:hover {
+  border-color: var(--teal-600);
+  background: var(--teal-50);
+}
+.file-drop-zone.dragover {
+  border-color: var(--teal-700);
+  background: var(--teal-100);
+}
+.file-drop-zone svg {
+  width: 36px;
+  height: 36px;
+  color: var(--teal-700);
+  margin-bottom: 10px;
+}
+.file-drop-zone-text {
+  font-size: 14px;
+  color: var(--stone-700);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.file-drop-zone-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+.file-selected {
+  background: var(--emerald-100);
+  border: 1.5px solid var(--emerald-500);
+  padding: 14px 18px;
+  border-radius: 12px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.file-selected.show { display: flex; }
+.file-selected svg { width: 22px; height: 22px; color: var(--emerald-700); flex-shrink: 0; }
+.file-selected-info { flex: 1; min-width: 0; }
+.file-selected-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--emerald-700);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-selected-size {
+  font-size: 11px;
+  color: var(--emerald-700);
+  opacity: 0.8;
+  margin-top: 2px;
+}
+.password-success {
+  background: var(--emerald-100);
+  color: var(--emerald-700);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.password-success svg { width: 16px; height: 16px; }
+
+/* ========= TOAST ========= */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--stone-900);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.3);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 90vw;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast svg { width: 17px; height: 17px; flex-shrink: 0; }
+.toast.success { background: var(--emerald-700); }
+.toast.error { background: var(--rose-600); }
+.toast.info { background: var(--teal-700); }
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ========= INDICADOR DE DATOS PERSONALIZADOS ========= */
+.data-banner {
+  max-width: 1320px;
+  margin: 18px auto 0;
+  padding: 0 32px;
+}
+.data-banner-inner {
+  background: linear-gradient(90deg, #FFEDD5 0%, #FEF3C7 100%);
+  border: 1px solid #FCD34D;
+  border-radius: 12px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.data-banner-icon {
+  width: 32px; height: 32px;
+  flex-shrink: 0;
+  background: var(--amber-500);
+  color: #fff;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.data-banner-icon svg { width: 16px; height: 16px; }
+.data-banner-text { flex: 1; min-width: 240px; font-size: 13px; }
+.data-banner-text strong { font-weight: 700; color: var(--stone-900); }
+.data-banner-text-meta {
+  font-size: 11px;
+  color: var(--amber-700);
+  margin-top: 2px;
+  font-weight: 500;
+}
+.data-banner-restore {
+  background: var(--surface);
+  color: var(--amber-700);
+  border: 1.5px solid #FCD34D;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.data-banner-restore:hover {
+  background: var(--amber-100);
+  border-color: var(--amber-600);
+}
+.data-banner-restore svg { width: 13px; height: 13px; }
+@media (max-width: 640px) {
+  .data-banner { padding: 0 20px; }
+}
+
+/* Variante VERDE: datos cargados desde URL remota (auto-update) */
+.data-banner.remote .data-banner-inner {
+  background: linear-gradient(90deg, #D1FAE5 0%, #ECFDF5 100%);
+  border-color: var(--emerald-500);
+}
+.data-banner.remote .data-banner-icon {
+  background: var(--emerald-600);
+}
+.data-banner.remote .data-banner-text-meta {
+  color: var(--emerald-700);
+}
+.data-banner.remote .data-banner-restore {
+  color: var(--emerald-700);
+  border-color: var(--emerald-500);
+}
+.data-banner.remote .data-banner-restore:hover {
+  background: var(--emerald-100);
+  border-color: var(--emerald-600);
+}
+
+/* Variante ROJA: error al cargar desde URL remota */
+.data-banner.error .data-banner-inner {
+  background: linear-gradient(90deg, #FFE4E6 0%, #FEF2F2 100%);
+  border-color: var(--rose-500);
+}
+.data-banner.error .data-banner-icon {
+  background: var(--rose-600);
+}
+.data-banner.error .data-banner-text-meta {
+  color: var(--rose-700);
+}
+.data-banner.error .data-banner-restore {
+  color: var(--rose-700);
+  border-color: var(--rose-500);
+}
+.data-banner.error .data-banner-restore:hover {
+  background: var(--rose-100);
+  border-color: var(--rose-600);
+}
+
+/* Spinner pequeño dentro del banner mientras carga remoto */
+.banner-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(0,0,0,0.15);
+  border-top-color: var(--teal-700);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/>
+          <path d="M7 14l4-4 4 4 6-6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Dashboard de Cumplimiento</div>
+        <div class="brand-sub">Lottus Education · Vista consolidada</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="header-meta" id="headerMeta"></span>
+      <button class="upload-btn" id="btnUpdateData" title="Actualizar datos desde un archivo de Excel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Actualizar datos
+      </button>
+      <input type="file" id="excel-upload" accept=".xlsx,.xls">
+    </div>
+  </div>
+</header>
+
+<nav class="page-tabs">
+  <div class="page-tabs-inner">
+    <button class="tab-btn active" data-page="plantel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      Cump_plantel
+      <span class="tab-count" id="count-plantel">0</span>
+    </button>
+    <button class="tab-btn" data-page="cc_cb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      CumpCC_CB
+      <span class="tab-count" id="count-cc_cb">0</span>
+    </button>
+    <button class="tab-btn" data-page="ol">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      Cump_OL
+      <span class="tab-count" id="count-ol">0</span>
+    </button>
+  </div>
+</nav>
+
+<div class="period-strip" id="periodStrip"></div>
+
+<!-- INDICADOR DE DATOS CARGADOS -->
+<div class="data-banner" id="dataBanner" style="display:none">
+  <div class="data-banner-inner">
+    <div class="data-banner-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <div class="data-banner-text">
+      <strong id="dataBannerTitle">Estás viendo datos actualizados desde un archivo cargado en este navegador</strong>
+      <div class="data-banner-text-meta" id="dataBannerMeta"></div>
+    </div>
+    <button class="data-banner-restore" id="btnRestoreOriginal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="1 4 1 10 7 10"/>
+        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+      </svg>
+      Volver a datos originales
+    </button>
+  </div>
+</div>
+
+<section class="filters-section">
+  <div class="filters-header">
+    <div class="filters-header-text">
+      <div class="filters-kicker" id="filtersKicker">Vista consolidada</div>
+      <h1 class="filters-title">Filtra por <em>operación, grupo o tipo</em></h1>
+    </div>
+    <button class="btn-clear" id="btnClearFilters" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+      Limpiar filtros
+    </button>
+  </div>
+  <div class="filters-grid">
+    <div class="filter-group">
+      <label class="filter-label" for="f-1">
+        <span class="filter-num">1</span>
+        <span id="lbl-1">Operación</span>
+      </label>
+      <div class="filter-select-wrap">
+        <select id="f-1" class="filter-select">
+          <option value="">Todas las operaciones</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="f-2">
+        <span class="filter-num">2</span>
+        <span id="lbl-2">Plantel</span>
+      </label>
+      <div class="filter-select-wrap">
+        <select id="f-2" class="filter-select">
+          <option value="">Todos</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="f-3">
+        <span class="filter-num">3</span>
+        <span id="lbl-3">Tipo de asesor</span>
+      </label>
+      <div class="filter-select-wrap">
+        <select id="f-3" class="filter-select">
+          <option value="">Todos los tipos</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="dashboard" id="dashboard"></main>
+
+<footer class="site-footer">
+  <div>© Lottus Education · Dashboard generado automáticamente</div>
+  <div>Si ves algo raro, habla con tu supervisor.</div>
+</footer>
+
+<!-- MODAL DE ACTUALIZACIÓN -->
+<div class="modal-overlay" id="updateModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+
+    <div class="modal-step active" id="stepPassword">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h2 class="modal-title" id="modalTitle">Acceso protegido</h2>
+      <p class="modal-subtitle">Ingresa la contraseña para poder actualizar los datos del dashboard.</p>
+      <div class="modal-field">
+        <label class="modal-label" for="passwordInput">Contraseña</label>
+        <input type="password" id="passwordInput" class="modal-input" placeholder="Escribe tu contraseña" autocomplete="off">
+        <div class="modal-error" id="passwordError">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>Contraseña incorrecta. Inténtalo de nuevo.</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-secondary" id="btnCancelPassword">Cancelar</button>
+        <button class="modal-btn modal-btn-primary" id="btnValidatePassword">Continuar</button>
+      </div>
+    </div>
+
+    <div class="modal-step" id="stepFile">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <h2 class="modal-title">Sube el archivo Excel</h2>
+      <p class="modal-subtitle">El archivo debe tener la misma estructura que <strong>Termómetro_Cumplimiento_NI.xlsx</strong> (hojas Cump_plantel, CumpCC_CB, Cump_OL).</p>
+      <div class="password-success">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>Acceso autorizado</span>
+      </div>
+      <div class="file-drop-zone" id="dropZone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <div class="file-drop-zone-text">Haz clic o arrastra tu archivo aquí</div>
+        <div class="file-drop-zone-hint">Solo archivos .xlsx</div>
+      </div>
+      <div class="file-selected" id="fileSelected">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <div class="file-selected-info">
+          <div class="file-selected-name" id="fileSelectedName"></div>
+          <div class="file-selected-size" id="fileSelectedSize"></div>
+        </div>
+      </div>
+      <div class="modal-error" id="fileError" style="margin-top:12px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="fileErrorText"></span>
+      </div>
+      <div class="modal-actions" style="margin-top:18px">
+        <button class="modal-btn modal-btn-secondary" id="btnCancelFile">Cancelar</button>
+        <button class="modal-btn modal-btn-primary" id="btnProcessFile" disabled>
+          <span id="btnProcessFileLabel">Procesar archivo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+const DATA = {"plantel":[{"operacion":"UANE","asesor":"Maria Del Carmen Gonzalez Sosa","plantel":"Matamoros","tipo":"Asesor Comercial","meta":26,"inscritos":3,"cumpMeta":0.11538461538461539,"falta70":15,"falta80":18,"falta90":20,"falta100":23,"vpa70":0.75,"vpa80":0.9,"vpa90":1.0,"vpa100":1.15},{"operacion":"UANE","asesor":"Jose De Jesus Lara Velasco","plantel":"Matamoros","tipo":"Asesor Comercial","meta":26,"inscritos":0,"cumpMeta":0.0,"falta70":18,"falta80":21,"falta90":23,"falta100":26,"vpa70":0.9,"vpa80":1.05,"vpa90":1.15,"vpa100":1.3},{"operacion":"UANE","asesor":"Rocio Arely Osorio Barrera","plantel":"Matamoros","tipo":"Asesor Comercial","meta":26,"inscritos":1,"cumpMeta":0.038461538461538464,"falta70":17,"falta80":20,"falta90":22,"falta100":25,"vpa70":0.85,"vpa80":1.0,"vpa90":1.1,"vpa100":1.25},{"operacion":"UANE","asesor":"Diana Lucia Saucedo De La Cruz","plantel":"Monclova","tipo":"Asesor Comercial","meta":64,"inscritos":6,"cumpMeta":0.09375,"falta70":39,"falta80":45,"falta90":52,"falta100":58,"vpa70":1.95,"vpa80":2.25,"vpa90":2.6,"vpa100":2.9},{"operacion":"UANE","asesor":"Norma Abigail Martinez Castanuela","plantel":"Monclova","tipo":"Asesor Comercial","meta":64,"inscritos":5,"cumpMeta":0.078125,"falta70":40,"falta80":46,"falta90":53,"falta100":59,"vpa70":2.0,"vpa80":2.3,"vpa90":2.65,"vpa100":2.95},{"operacion":"UANE","asesor":"Karelly Kassandra Munoz Fernandez","plantel":"Piedras Negras","tipo":"Asesor Comercial","meta":55,"inscritos":4,"cumpMeta":0.07272727272727272,"falta70":35,"falta80":40,"falta90":46,"falta100":51,"vpa70":1.75,"vpa80":2.0,"vpa90":2.3,"vpa100":2.55},{"operacion":"UANE","asesor":"Julio Longoria Vasquez","plantel":"Piedras Negras","tipo":"Asesor Comercial","meta":55,"inscritos":4,"cumpMeta":0.07272727272727272,"falta70":35,"falta80":40,"falta90":46,"falta100":51,"vpa70":1.75,"vpa80":2.0,"vpa90":2.3,"vpa100":2.55},{"operacion":"UANE","asesor":"Fernanda Martinez Villarreal","plantel":"Reynosa","tipo":"Asesor Comercial","meta":25,"inscritos":3,"cumpMeta":0.12,"falta70":15,"falta80":17,"falta90":20,"falta100":22,"vpa70":0.75,"vpa80":0.85,"vpa90":1.0,"vpa100":1.1},{"operacion":"UANE","asesor":"Gonzalo Humberto Torres Contreras","plantel":"Reynosa","tipo":"Asesor Comercial","meta":25,"inscritos":0,"cumpMeta":0.0,"falta70":18,"falta80":20,"falta90":23,"falta100":25,"vpa70":0.9,"vpa80":1.0,"vpa90":1.15,"vpa100":1.25},{"operacion":"UANE","asesor":"Gema Yadira Osoria Torres","plantel":"Sabinas","tipo":"Asesor Comercial","meta":30,"inscritos":2,"cumpMeta":0.06666666666666667,"falta70":19,"falta80":22,"falta90":25,"falta100":28,"vpa70":0.95,"vpa80":1.1,"vpa90":1.25,"vpa100":1.4},{"operacion":"UANE","asesor":"Ayram Azeret Barrientos Ramirez","plantel":"Sabinas","tipo":"Asesor Comercial","meta":30,"inscritos":0,"cumpMeta":0.0,"falta70":21,"falta80":24,"falta90":27,"falta100":30,"vpa70":1.05,"vpa80":1.2,"vpa90":1.35,"vpa100":1.5},{"operacion":"UANE","asesor":"Abraham Camacho Palacios","plantel":"Saltillo","tipo":"Asesor Comercial","meta":79,"inscritos":4,"cumpMeta":0.05063291139240506,"falta70":51,"falta80":59,"falta90":67,"falta100":75,"vpa70":2.55,"vpa80":2.95,"vpa90":3.35,"vpa100":3.75},{"operacion":"UANE","asesor":"Ana Sofia Flores Castaneda","plantel":"Saltillo","tipo":"Asesor Comercial","meta":79,"inscritos":6,"cumpMeta":0.0759493670886076,"falta70":49,"falta80":57,"falta90":65,"falta100":73,"vpa70":2.45,"vpa80":2.85,"vpa90":3.25,"vpa100":3.65},{"operacion":"UANE","asesor":"Sofia Perez Casas","plantel":"Saltillo","tipo":"Asesor Comercial","meta":79,"inscritos":8,"cumpMeta":0.10126582278481013,"falta70":47,"falta80":55,"falta90":63,"falta100":71,"vpa70":2.35,"vpa80":2.75,"vpa90":3.15,"vpa100":3.55},{"operacion":"UANE","asesor":"Mario Alberto Martinez Mendoza","plantel":"Saltillo","tipo":"Asesor Comercial","meta":79,"inscritos":5,"cumpMeta":0.06329113924050633,"falta70":50,"falta80":58,"falta90":66,"falta100":74,"vpa70":2.5,"vpa80":2.9,"vpa90":3.3,"vpa100":3.7},{"operacion":"UANE","asesor":"Monica Yuliana Zavala Mireles","plantel":"Torreón","tipo":"Asesor Comercial","meta":58,"inscritos":4,"cumpMeta":0.06896551724137931,"falta70":37,"falta80":42,"falta90":48,"falta100":54,"vpa70":1.85,"vpa80":2.1,"vpa90":2.4,"vpa100":2.7},{"operacion":"UANE","asesor":"Israel Villegas Sanchez","plantel":"Torreón","tipo":"Asesor Comercial","meta":58,"inscritos":8,"cumpMeta":0.13793103448275862,"falta70":33,"falta80":38,"falta90":44,"falta100":50,"vpa70":1.65,"vpa80":1.9,"vpa90":2.2,"vpa100":2.5},{"operacion":"UANE","asesor":"Merab Gomez Orona","plantel":"Torreón","tipo":"Asesor Comercial","meta":58,"inscritos":5,"cumpMeta":0.08620689655172414,"falta70":36,"falta80":41,"falta90":47,"falta100":53,"vpa70":1.8,"vpa80":2.05,"vpa90":2.35,"vpa100":2.65},{"operacion":"ULA","asesor":"Brenda Jazmin Mateos Correa","plantel":"Cuernavaca","tipo":"Asesor Comercial","meta":23,"inscritos":1,"cumpMeta":0.043478260869565216,"falta70":15,"falta80":17,"falta90":20,"falta100":22,"vpa70":0.75,"vpa80":0.85,"vpa90":1.0,"vpa100":1.1},{"operacion":"ULA","asesor":"Rey Misael Salas Garcia","plantel":"Cuernavaca","tipo":"Asesor Comercial","meta":23,"inscritos":9,"cumpMeta":0.391304347826087,"falta70":7,"falta80":9,"falta90":12,"falta100":14,"vpa70":0.35,"vpa80":0.45,"vpa90":0.6,"vpa100":0.7},{"operacion":"ULA","asesor":"Monserrat Hernandez Avalos","plantel":"Florida","tipo":"Asesor Comercial","meta":35,"inscritos":0,"cumpMeta":0.0,"falta70":25,"falta80":28,"falta90":32,"falta100":35,"vpa70":1.25,"vpa80":1.4,"vpa90":1.6,"vpa100":1.75},{"operacion":"ULA","asesor":"Hector Gerardo Campos Cruz","plantel":"Florida","tipo":"Asesor Comercial","meta":35,"inscritos":2,"cumpMeta":0.05714285714285714,"falta70":23,"falta80":26,"falta90":30,"falta100":33,"vpa70":1.15,"vpa80":1.3,"vpa90":1.5,"vpa100":1.65},{"operacion":"ULA","asesor":"Adriana Reyes Garcia","plantel":"Florida","tipo":"Asesor Comercial","meta":35,"inscritos":2,"cumpMeta":0.05714285714285714,"falta70":23,"falta80":26,"falta90":30,"falta100":33,"vpa70":1.15,"vpa80":1.3,"vpa90":1.5,"vpa100":1.65},{"operacion":"ULA","asesor":"Jenyfer Dorantes Marin","plantel":"Norte","tipo":"Asesor Comercial","meta":23,"inscritos":2,"cumpMeta":0.08695652173913043,"falta70":14,"falta80":16,"falta90":19,"falta100":21,"vpa70":0.7,"vpa80":0.8,"vpa90":0.95,"vpa100":1.05},{"operacion":"ULA","asesor":"Aaron Gerardo Franco Alarcon","plantel":"Norte","tipo":"Asesor Comercial","meta":23,"inscritos":3,"cumpMeta":0.13043478260869565,"falta70":13,"falta80":15,"falta90":18,"falta100":20,"vpa70":0.65,"vpa80":0.75,"vpa90":0.9,"vpa100":1.0},{"operacion":"ULA","asesor":"Sergio Daniel Davila Sanchez","plantel":"Valle","tipo":"Asesor Comercial","meta":38,"inscritos":4,"cumpMeta":0.10526315789473684,"falta70":23,"falta80":26,"falta90":30,"falta100":34,"vpa70":1.15,"vpa80":1.3,"vpa90":1.5,"vpa100":1.7},{"operacion":"ULA","asesor":"Maria De La Luz Calderon Rosas","plantel":"Valle","tipo":"Asesor Comercial","meta":38,"inscritos":6,"cumpMeta":0.15789473684210525,"falta70":21,"falta80":24,"falta90":28,"falta100":32,"vpa70":1.05,"vpa80":1.2,"vpa90":1.4,"vpa100":1.6},{"operacion":"ULA","asesor":"Mariana Vanessa Alvarado Cortes","plantel":"Valle","tipo":"Asesor Comercial","meta":38,"inscritos":3,"cumpMeta":0.07894736842105263,"falta70":24,"falta80":27,"falta90":31,"falta100":35,"vpa70":1.2,"vpa80":1.35,"vpa90":1.55,"vpa100":1.75},{"operacion":"ULA","asesor":"Dafne Estefany Molina Avendano","plantel":"Valle","tipo":"Asesor Comercial","meta":38,"inscritos":0,"cumpMeta":0.0,"falta70":27,"falta80":30,"falta90":34,"falta100":38,"vpa70":1.35,"vpa80":1.5,"vpa90":1.7,"vpa100":1.9},{"operacion":"UTC","asesor":"Darinca Rocio Hernandez Martinez","plantel":"Aragón","tipo":"Asesor Comercial","meta":14,"inscritos":1,"cumpMeta":0.07142857142857142,"falta70":9,"falta80":10,"falta90":12,"falta100":13,"vpa70":0.45,"vpa80":0.5,"vpa90":0.6,"vpa100":0.65},{"operacion":"UTC","asesor":"Jacqueline Moreno Sanchez","plantel":"Aragón","tipo":"Asesor Comercial","meta":14,"inscritos":2,"cumpMeta":0.14285714285714285,"falta70":8,"falta80":9,"falta90":11,"falta100":12,"vpa70":0.4,"vpa80":0.45,"vpa90":0.55,"vpa100":0.6},{"operacion":"UTC","asesor":"Abraham Ramos Alva","plantel":"Atizapán","tipo":"Asesor Comercial","meta":22,"inscritos":5,"cumpMeta":0.22727272727272727,"falta70":10,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.5,"vpa80":0.65,"vpa90":0.75,"vpa100":0.85},{"operacion":"UTC","asesor":"Allison Sanchez Trejo","plantel":"Atizapán","tipo":"Asesor Comercial","meta":22,"inscritos":1,"cumpMeta":0.045454545454545456,"falta70":14,"falta80":17,"falta90":19,"falta100":21,"vpa70":0.7,"vpa80":0.85,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTC","asesor":"Lizbeth Alonso Ordonez","plantel":"Chalco","tipo":"Asesor Comercial","meta":32,"inscritos":7,"cumpMeta":0.21875,"falta70":15,"falta80":19,"falta90":22,"falta100":25,"vpa70":0.75,"vpa80":0.95,"vpa90":1.1,"vpa100":1.25},{"operacion":"UTC","asesor":"Viridiana Celedonio Velazquez","plantel":"Chalco","tipo":"Asesor Comercial","meta":32,"inscritos":4,"cumpMeta":0.125,"falta70":18,"falta80":22,"falta90":25,"falta100":28,"vpa70":0.9,"vpa80":1.1,"vpa90":1.25,"vpa100":1.4},{"operacion":"UTC","asesor":"Maria Concepcion Rodriguez Gonzalez","plantel":"Coacalco","tipo":"Asesor Comercial","meta":20,"inscritos":2,"cumpMeta":0.1,"falta70":12,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.6,"vpa80":0.7,"vpa90":0.8,"vpa100":0.9},{"operacion":"UTC","asesor":"Kate Aguirre Gonzalez","plantel":"Coacalco","tipo":"Asesor Comercial","meta":20,"inscritos":3,"cumpMeta":0.15,"falta70":11,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.55,"vpa80":0.65,"vpa90":0.75,"vpa100":0.85},{"operacion":"UTC","asesor":"Nayelly Virginia Figarola Gonzalez","plantel":"Coacalco","tipo":"Asesor Comercial","meta":20,"inscritos":1,"cumpMeta":0.05,"falta70":13,"falta80":15,"falta90":17,"falta100":19,"vpa70":0.65,"vpa80":0.75,"vpa90":0.85,"vpa100":0.95},{"operacion":"UTC","asesor":"Brandon Benjamin Alvarado Guerrero","plantel":"Cuautitlán","tipo":"Asesor Comercial","meta":28,"inscritos":3,"cumpMeta":0.10714285714285714,"falta70":17,"falta80":19,"falta90":22,"falta100":25,"vpa70":0.85,"vpa80":0.95,"vpa90":1.1,"vpa100":1.25},{"operacion":"UTC","asesor":"Daphne Abigail Galan Ruesgas","plantel":"Cuautitlán","tipo":"Asesor Comercial","meta":28,"inscritos":2,"cumpMeta":0.07142857142857142,"falta70":18,"falta80":20,"falta90":23,"falta100":26,"vpa70":0.9,"vpa80":1.0,"vpa90":1.15,"vpa100":1.3},{"operacion":"UTC","asesor":"Maria Alejandra Hernandez Alvarado","plantel":"Ecatepec","tipo":"Asesor Comercial","meta":20,"inscritos":3,"cumpMeta":0.15,"falta70":11,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.55,"vpa80":0.65,"vpa90":0.75,"vpa100":0.85},{"operacion":"UTC","asesor":"Jorge Moises Ledesma Munoz","plantel":"Ecatepec","tipo":"Asesor Comercial","meta":20,"inscritos":1,"cumpMeta":0.05,"falta70":13,"falta80":15,"falta90":17,"falta100":19,"vpa70":0.65,"vpa80":0.75,"vpa90":0.85,"vpa100":0.95},{"operacion":"UTC","asesor":"Diana Guadalupe Perez Vilchis","plantel":"Havre","tipo":"Asesor Comercial","meta":20,"inscritos":2,"cumpMeta":0.1,"falta70":12,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.6,"vpa80":0.7,"vpa90":0.8,"vpa100":0.9},{"operacion":"UTC","asesor":"Gilberto Adrian Romero Olivares","plantel":"Huehuetoca","tipo":"Asesor Comercial","meta":28,"inscritos":4,"cumpMeta":0.14285714285714285,"falta70":16,"falta80":18,"falta90":21,"falta100":24,"vpa70":0.8,"vpa80":0.9,"vpa90":1.05,"vpa100":1.2},{"operacion":"UTC","asesor":"Maribel Hernandez Ramirez","plantel":"Huehuetoca","tipo":"Asesor Comercial","meta":28,"inscritos":1,"cumpMeta":0.03571428571428571,"falta70":19,"falta80":21,"falta90":24,"falta100":27,"vpa70":0.95,"vpa80":1.05,"vpa90":1.2,"vpa100":1.35},{"operacion":"UTC","asesor":"Paola Rubi Cervantes Martinez","plantel":"Ixtapaluca","tipo":"Asesor Comercial","meta":20,"inscritos":1,"cumpMeta":0.05,"falta70":13,"falta80":15,"falta90":17,"falta100":19,"vpa70":0.65,"vpa80":0.75,"vpa90":0.85,"vpa100":0.95},{"operacion":"UTC","asesor":"Christian Moises Hernandez Alvarez","plantel":"Ixtapaluca","tipo":"Asesor Comercial","meta":20,"inscritos":2,"cumpMeta":0.1,"falta70":12,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.6,"vpa80":0.7,"vpa90":0.8,"vpa100":0.9},{"operacion":"UTC","asesor":"Daniel Gutierrez Medina","plantel":"Iztapalapa","tipo":"Asesor Comercial","meta":22,"inscritos":0,"cumpMeta":0.0,"falta70":15,"falta80":18,"falta90":20,"falta100":22,"vpa70":0.75,"vpa80":0.9,"vpa90":1.0,"vpa100":1.1},{"operacion":"UTC","asesor":"Diana Consuelo Vanscoit Martinez","plantel":"Iztapalapa","tipo":"Asesor Comercial","meta":22,"inscritos":1,"cumpMeta":0.045454545454545456,"falta70":14,"falta80":17,"falta90":19,"falta100":21,"vpa70":0.7,"vpa80":0.85,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTC","asesor":"Jose Adrian Hernandez Paez","plantel":"Los Reyes","tipo":"Asesor Comercial","meta":16,"inscritos":3,"cumpMeta":0.1875,"falta70":8,"falta80":10,"falta90":11,"falta100":13,"vpa70":0.4,"vpa80":0.5,"vpa90":0.55,"vpa100":0.65},{"operacion":"UTC","asesor":"Kathya Lizbeth Castelan Camacho","plantel":"Los Reyes","tipo":"Asesor Comercial","meta":16,"inscritos":2,"cumpMeta":0.125,"falta70":9,"falta80":11,"falta90":12,"falta100":14,"vpa70":0.45,"vpa80":0.55,"vpa90":0.6,"vpa100":0.7},{"operacion":"UTC","asesor":"Perla Martinez Arzate","plantel":"Martín Carrera","tipo":"Asesor Comercial","meta":10,"inscritos":0,"cumpMeta":0.0,"falta70":7,"falta80":8,"falta90":9,"falta100":10,"vpa70":0.35,"vpa80":0.4,"vpa90":0.45,"vpa100":0.5},{"operacion":"UTC","asesor":"Karla Eunice Alavez Aviles","plantel":"Martín Carrera","tipo":"Asesor Comercial","meta":10,"inscritos":2,"cumpMeta":0.2,"falta70":5,"falta80":6,"falta90":7,"falta100":8,"vpa70":0.25,"vpa80":0.3,"vpa90":0.35,"vpa100":0.4},{"operacion":"UTC","asesor":"Dayana Michelle Becerril Pena","plantel":"Neza","tipo":"Asesor Comercial","meta":28,"inscritos":4,"cumpMeta":0.14285714285714285,"falta70":16,"falta80":18,"falta90":21,"falta100":24,"vpa70":0.8,"vpa80":0.9,"vpa90":1.05,"vpa100":1.2},{"operacion":"UTC","asesor":"America Denise Carmona Torres","plantel":"Neza","tipo":"Asesor Comercial","meta":28,"inscritos":5,"cumpMeta":0.17857142857142858,"falta70":15,"falta80":17,"falta90":20,"falta100":23,"vpa70":0.75,"vpa80":0.85,"vpa90":1.0,"vpa100":1.15},{"operacion":"UTC","asesor":"Diana Veronica Ponce Verduzco","plantel":"Neza","tipo":"Asesor Comercial","meta":28,"inscritos":5,"cumpMeta":0.17857142857142858,"falta70":15,"falta80":17,"falta90":20,"falta100":23,"vpa70":0.75,"vpa80":0.85,"vpa90":1.0,"vpa100":1.15},{"operacion":"UTC","asesor":"Valeria Shakti Encinas Ibarra","plantel":"Neza","tipo":"Asesor Comercial","meta":28,"inscritos":5,"cumpMeta":0.17857142857142858,"falta70":15,"falta80":17,"falta90":20,"falta100":23,"vpa70":0.75,"vpa80":0.85,"vpa90":1.0,"vpa100":1.15},{"operacion":"UTC","asesor":"Derek Ivan Barron Carrion","plantel":"Observatorio","tipo":"Asesor Comercial","meta":22,"inscritos":4,"cumpMeta":0.18181818181818182,"falta70":11,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.55,"vpa80":0.7,"vpa90":0.8,"vpa100":0.9},{"operacion":"UTC","asesor":"Rodrigo Lopez Espinosa","plantel":"Observatorio","tipo":"Asesor Comercial","meta":22,"inscritos":2,"cumpMeta":0.09090909090909091,"falta70":13,"falta80":16,"falta90":18,"falta100":20,"vpa70":0.65,"vpa80":0.8,"vpa90":0.9,"vpa100":1.0},{"operacion":"UTC","asesor":"Marla Cabrera Ortega","plantel":"Puebla","tipo":"Asesor Comercial","meta":14,"inscritos":0,"cumpMeta":0.0,"falta70":10,"falta80":11,"falta90":13,"falta100":14,"vpa70":0.5,"vpa80":0.55,"vpa90":0.65,"vpa100":0.7},{"operacion":"UTC","asesor":"Maria Del Carmen Mendoza Gonzalez","plantel":"Puebla","tipo":"Asesor Comercial","meta":14,"inscritos":3,"cumpMeta":0.21428571428571427,"falta70":7,"falta80":8,"falta90":10,"falta100":11,"vpa70":0.35,"vpa80":0.4,"vpa90":0.5,"vpa100":0.55},{"operacion":"UTC","asesor":"Lucero Estefany Garcia De Jesus","plantel":"Tlalnepantla","tipo":"Asesor Comercial","meta":18,"inscritos":1,"cumpMeta":0.05555555555555555,"falta70":12,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.6,"vpa80":0.65,"vpa90":0.75,"vpa100":0.85},{"operacion":"UTC","asesor":"Aldo Yahyr Canuto Martinez","plantel":"Tlalnepantla","tipo":"Asesor Comercial","meta":18,"inscritos":5,"cumpMeta":0.2777777777777778,"falta70":8,"falta80":9,"falta90":11,"falta100":13,"vpa70":0.4,"vpa80":0.45,"vpa90":0.55,"vpa100":0.65},{"operacion":"UTC","asesor":"Guillermo Zamora Potrero","plantel":"Tlalpan","tipo":"Asesor Comercial","meta":24,"inscritos":1,"cumpMeta":0.041666666666666664,"falta70":16,"falta80":18,"falta90":21,"falta100":23,"vpa70":0.8,"vpa80":0.9,"vpa90":1.05,"vpa100":1.15},{"operacion":"UTC","asesor":"Itzel Ameyali Sanchez Espinoza","plantel":"Tlalpan","tipo":"Asesor Comercial","meta":24,"inscritos":0,"cumpMeta":0.0,"falta70":17,"falta80":19,"falta90":22,"falta100":24,"vpa70":0.85,"vpa80":0.95,"vpa90":1.1,"vpa100":1.2},{"operacion":"UTC","asesor":"Ximena Mejia Luna","plantel":"Toluca","tipo":"Asesor Comercial","meta":14,"inscritos":1,"cumpMeta":0.07142857142857142,"falta70":9,"falta80":10,"falta90":12,"falta100":13,"vpa70":0.45,"vpa80":0.5,"vpa90":0.6,"vpa100":0.65},{"operacion":"UTC","asesor":"Hugo Jeremai Cruz Castaneda","plantel":"Toluca","tipo":"Asesor Comercial","meta":14,"inscritos":3,"cumpMeta":0.21428571428571427,"falta70":7,"falta80":8,"falta90":10,"falta100":11,"vpa70":0.35,"vpa80":0.4,"vpa90":0.5,"vpa100":0.55},{"operacion":"UTC","asesor":"Salma Nailea Rodriguez Vega","plantel":"Toluca","tipo":"Asesor Comercial","meta":14,"inscritos":0,"cumpMeta":0.0,"falta70":10,"falta80":11,"falta90":13,"falta100":14,"vpa70":0.5,"vpa80":0.55,"vpa90":0.65,"vpa100":0.7},{"operacion":"UTC","asesor":"Paulina Calderon Sandoval","plantel":"Toreo","tipo":"Asesor Comercial","meta":14,"inscritos":2,"cumpMeta":0.14285714285714285,"falta70":8,"falta80":9,"falta90":11,"falta100":12,"vpa70":0.4,"vpa80":0.45,"vpa90":0.55,"vpa100":0.6},{"operacion":"UTC","asesor":"Cesar Diosdado Tellez","plantel":"Toreo","tipo":"Asesor Comercial","meta":14,"inscritos":3,"cumpMeta":0.21428571428571427,"falta70":7,"falta80":8,"falta90":10,"falta100":11,"vpa70":0.35,"vpa80":0.4,"vpa90":0.5,"vpa100":0.55},{"operacion":"UTC","asesor":"Sergio Monter Arizmendi","plantel":"Zona Rosa","tipo":"Asesor Comercial","meta":22,"inscritos":2,"cumpMeta":0.09090909090909091,"falta70":13,"falta80":16,"falta90":18,"falta100":20,"vpa70":0.65,"vpa80":0.8,"vpa90":0.9,"vpa100":1.0},{"operacion":"UTC","asesor":"Giovanni Guillermo Mendez Debora","plantel":"Zona Rosa","tipo":"Asesor Comercial","meta":22,"inscritos":2,"cumpMeta":0.09090909090909091,"falta70":13,"falta80":16,"falta90":18,"falta100":20,"vpa70":0.65,"vpa80":0.8,"vpa90":0.9,"vpa100":1.0},{"operacion":"UTC","asesor":"Lluvia Grisel Carranza Lara","plantel":"Zona Rosa","tipo":"Asesor Comercial","meta":22,"inscritos":1,"cumpMeta":0.045454545454545456,"falta70":14,"falta80":17,"falta90":19,"falta100":21,"vpa70":0.7,"vpa80":0.85,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTC","asesor":"Jennet Rodriguez Medina","plantel":"Zona Rosa","tipo":"Asesor Comercial","meta":22,"inscritos":2,"cumpMeta":0.09090909090909091,"falta70":13,"falta80":16,"falta90":18,"falta100":20,"vpa70":0.65,"vpa80":0.8,"vpa90":0.9,"vpa100":1.0},{"operacion":"UTEG","asesor":"Guadalupe De Jesus Montoya Ramirez","plantel":"Americas","tipo":"Asesor Comercial","meta":44,"inscritos":5,"cumpMeta":0.11363636363636363,"falta70":26,"falta80":30,"falta90":35,"falta100":39,"vpa70":1.3,"vpa80":1.5,"vpa90":1.75,"vpa100":1.95},{"operacion":"UTEG","asesor":"Sarai Tello Cruz","plantel":"Americas","tipo":"Asesor Comercial","meta":44,"inscritos":1,"cumpMeta":0.022727272727272728,"falta70":30,"falta80":34,"falta90":39,"falta100":43,"vpa70":1.5,"vpa80":1.7,"vpa90":1.95,"vpa100":2.15},{"operacion":"UTEG","asesor":"Jennifer Ivette Virgen Ortega","plantel":"Campus","tipo":"Asesor Comercial Sr","meta":50,"inscritos":6,"cumpMeta":0.12,"falta70":29,"falta80":34,"falta90":39,"falta100":44,"vpa70":1.45,"vpa80":1.7,"vpa90":1.95,"vpa100":2.2},{"operacion":"UTEG","asesor":"Maria Fernanda Guerrero Guillen","plantel":"Campus","tipo":"Asesor Comercial","meta":47,"inscritos":8,"cumpMeta":0.1702127659574468,"falta70":25,"falta80":30,"falta90":34,"falta100":39,"vpa70":1.25,"vpa80":1.5,"vpa90":1.7,"vpa100":1.95},{"operacion":"UTEG","asesor":"Sandra Patricia Orozco Ochoa","plantel":"Campus","tipo":"Asesor Comercial","meta":47,"inscritos":0,"cumpMeta":0.0,"falta70":33,"falta80":38,"falta90":42,"falta100":47,"vpa70":1.65,"vpa80":1.9,"vpa90":2.1,"vpa100":2.35},{"operacion":"UTEG","asesor":"Denisse Alejandra Navarro Gomez","plantel":"Lázaro Cárdenas","tipo":"Asesor Comercial","meta":21,"inscritos":4,"cumpMeta":0.19047619047619047,"falta70":11,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.55,"vpa80":0.65,"vpa90":0.75,"vpa100":0.85},{"operacion":"UTEG","asesor":"Rolando Mercado Zuno","plantel":"Olimpica","tipo":"Asesor Comercial Sr","meta":33,"inscritos":4,"cumpMeta":0.12121212121212122,"falta70":19,"falta80":22,"falta90":26,"falta100":29,"vpa70":0.95,"vpa80":1.1,"vpa90":1.3,"vpa100":1.45},{"operacion":"UTEG","asesor":"Jessica Guadalupe Ruiz Almeida","plantel":"Olimpica","tipo":"Asesor Comercial","meta":30,"inscritos":2,"cumpMeta":0.06666666666666667,"falta70":19,"falta80":22,"falta90":25,"falta100":28,"vpa70":0.95,"vpa80":1.1,"vpa90":1.25,"vpa100":1.4},{"operacion":"UTEG","asesor":"Francisco Misael Hernandez Martinez","plantel":"Pedro Moreno","tipo":"Asesor Comercial","meta":24,"inscritos":1,"cumpMeta":0.041666666666666664,"falta70":16,"falta80":18,"falta90":21,"falta100":23,"vpa70":0.8,"vpa80":0.9,"vpa90":1.05,"vpa100":1.15},{"operacion":"UTEG","asesor":"Alma Miriam Alvarez Romero","plantel":"Río Nilo","tipo":"Asesor Comercial Sr","meta":30,"inscritos":4,"cumpMeta":0.13333333333333333,"falta70":17,"falta80":20,"falta90":23,"falta100":26,"vpa70":0.85,"vpa80":1.0,"vpa90":1.15,"vpa100":1.3},{"operacion":"UTEG","asesor":"Cruz Estephani Mendez Lozano","plantel":"Río Nilo","tipo":"Asesor Comercial","meta":27,"inscritos":4,"cumpMeta":0.14814814814814814,"falta70":15,"falta80":18,"falta90":20,"falta100":23,"vpa70":0.75,"vpa80":0.9,"vpa90":1.0,"vpa100":1.15},{"operacion":"UTEG","asesor":"Fatima Itzel De La Torre Gonzalez","plantel":"Tepatitlan","tipo":"Asesor Comercial","meta":25,"inscritos":5,"cumpMeta":0.2,"falta70":13,"falta80":15,"falta90":18,"falta100":20,"vpa70":0.65,"vpa80":0.75,"vpa90":0.9,"vpa100":1.0},{"operacion":"UTEG","asesor":"Hector Ortiz Guerrero","plantel":"Tlajomulco","tipo":"Asesor Comercial","meta":45,"inscritos":7,"cumpMeta":0.15555555555555556,"falta70":25,"falta80":29,"falta90":34,"falta100":38,"vpa70":1.25,"vpa80":1.45,"vpa90":1.7,"vpa100":1.9},{"operacion":"UTEG","asesor":"Cynthia Yareli Padilla Torres","plantel":"Tlajomulco","tipo":"Asesor Comercial","meta":45,"inscritos":10,"cumpMeta":0.2222222222222222,"falta70":22,"falta80":26,"falta90":31,"falta100":35,"vpa70":1.1,"vpa80":1.3,"vpa90":1.55,"vpa100":1.75},{"operacion":"UTEG","asesor":"Ana Guadalupe Gomez Ramirez","plantel":"Zapopan","tipo":"Asesor Comercial","meta":23,"inscritos":2,"cumpMeta":0.08695652173913043,"falta70":14,"falta80":16,"falta90":19,"falta100":21,"vpa70":0.7,"vpa80":0.8,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTEG","asesor":"Karla Cecilia Salazar Romo","plantel":"Zapopan","tipo":"Asesor Comercial","meta":23,"inscritos":2,"cumpMeta":0.08695652173913043,"falta70":14,"falta80":16,"falta90":19,"falta100":21,"vpa70":0.7,"vpa80":0.8,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTEG","asesor":"Juan Ramon Esparza Gonzalez","plantel":"Zapopan","tipo":"Asesor Comercial","meta":23,"inscritos":1,"cumpMeta":0.043478260869565216,"falta70":15,"falta80":17,"falta90":20,"falta100":22,"vpa70":0.75,"vpa80":0.85,"vpa90":1.0,"vpa100":1.1},{"operacion":"UTEG","asesor":"Andrea Fernanda Castro Charles","plantel":"Zapopan","tipo":"Asesor Comercial","meta":23,"inscritos":4,"cumpMeta":0.17391304347826086,"falta70":12,"falta80":14,"falta90":17,"falta100":19,"vpa70":0.6,"vpa80":0.7,"vpa90":0.85,"vpa100":0.95}],"cc_cb":[{"operacion":"INDO","asesor":"Eliud Guerrero Gomez","supervisor":"Joana Micaela Roa","tipo":"Asesor Promedio","meta":10,"inscritos":0,"cumpMeta":0.0,"falta70":7,"falta80":8,"falta90":9,"falta100":10,"vpa70":0.35,"vpa80":0.4,"vpa90":0.45,"vpa100":0.5},{"operacion":"INDO","asesor":"Melanie Grissel Hernandez Garcia","supervisor":"Joana Micaela Roa","tipo":"Asesor Promedio","meta":10,"inscritos":0,"cumpMeta":0.0,"falta70":7,"falta80":8,"falta90":9,"falta100":10,"vpa70":0.35,"vpa80":0.4,"vpa90":0.45,"vpa100":0.5},{"operacion":"UANE CB","asesor":"Ximena Hernandez Galicia","supervisor":"Luis Antonio Martinez Salas","tipo":"Asesor Alto Desempeño","meta":37,"inscritos":1,"cumpMeta":0.02702702702702703,"falta70":25,"falta80":29,"falta90":32,"falta100":36,"vpa70":1.25,"vpa80":1.45,"vpa90":1.6,"vpa100":1.8},{"operacion":"UANE CB","asesor":"Jose David Partida Ramirez","supervisor":"Luis Antonio Martinez Salas","tipo":"Asesor Alto Desempeño","meta":37,"inscritos":4,"cumpMeta":0.10810810810810811,"falta70":22,"falta80":26,"falta90":29,"falta100":33,"vpa70":1.1,"vpa80":1.3,"vpa90":1.45,"vpa100":1.65},{"operacion":"UANE CB","asesor":"Diego Arturo Garcia Loeza","supervisor":"Luis Antonio Martinez Salas","tipo":"Asesor Alto Desempeño","meta":37,"inscritos":3,"cumpMeta":0.08108108108108109,"falta70":23,"falta80":27,"falta90":30,"falta100":34,"vpa70":1.15,"vpa80":1.35,"vpa90":1.5,"vpa100":1.7},{"operacion":"UANE CB","asesor":"Carlos Daniel Garcia Garcia","supervisor":"Luis Antonio Martinez Salas","tipo":"Asesor Promedio","meta":30,"inscritos":1,"cumpMeta":0.03333333333333333,"falta70":20,"falta80":23,"falta90":26,"falta100":29,"vpa70":1.0,"vpa80":1.15,"vpa90":1.3,"vpa100":1.45},{"operacion":"UANE CB","asesor":"David Evandro Vega Suarez","supervisor":"Luis Antonio Martinez Salas","tipo":"Asesor Promedio","meta":30,"inscritos":0,"cumpMeta":0.0,"falta70":21,"falta80":24,"falta90":27,"falta100":30,"vpa70":1.05,"vpa80":1.2,"vpa90":1.35,"vpa100":1.5},{"operacion":"UANE CB","asesor":"Carlos Muriel Castillo","supervisor":"Luis Antonio Martinez Salas","tipo":"Asesor Nuevo Ingreso","meta":15,"inscritos":0,"cumpMeta":0.0,"falta70":11,"falta80":12,"falta90":14,"falta100":15,"vpa70":0.55,"vpa80":0.6,"vpa90":0.7,"vpa100":0.75},{"operacion":"UANE CB","asesor":"Danae Zayadet Ugalde Munoz","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Promedio","meta":30,"inscritos":3,"cumpMeta":0.1,"falta70":18,"falta80":21,"falta90":24,"falta100":27,"vpa70":0.9,"vpa80":1.05,"vpa90":1.2,"vpa100":1.35},{"operacion":"UANE CB","asesor":"Enrique Juan Ledesma Garcia","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Alto Desempeño","meta":37,"inscritos":4,"cumpMeta":0.10810810810810811,"falta70":22,"falta80":26,"falta90":29,"falta100":33,"vpa70":1.1,"vpa80":1.3,"vpa90":1.45,"vpa100":1.65},{"operacion":"UANE CB","asesor":"Andrey Hiram Rivas Gonzalez","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Alto Desempeño","meta":37,"inscritos":3,"cumpMeta":0.08108108108108109,"falta70":23,"falta80":27,"falta90":30,"falta100":34,"vpa70":1.15,"vpa80":1.35,"vpa90":1.5,"vpa100":1.7},{"operacion":"UANE CB","asesor":"Danae Jhovana Acosta Gordillo","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Promedio","meta":30,"inscritos":1,"cumpMeta":0.03333333333333333,"falta70":20,"falta80":23,"falta90":26,"falta100":29,"vpa70":1.0,"vpa80":1.15,"vpa90":1.3,"vpa100":1.45},{"operacion":"UANE CB","asesor":"Manuel De Jesus Chavarrin Salgado","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Promedio","meta":30,"inscritos":3,"cumpMeta":0.1,"falta70":18,"falta80":21,"falta90":24,"falta100":27,"vpa70":0.9,"vpa80":1.05,"vpa90":1.2,"vpa100":1.35},{"operacion":"UANE CB","asesor":"Jessica Yanet Estrada Cuevas","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Alto Desempeño","meta":37,"inscritos":1,"cumpMeta":0.02702702702702703,"falta70":25,"falta80":29,"falta90":32,"falta100":36,"vpa70":1.25,"vpa80":1.45,"vpa90":1.6,"vpa100":1.8},{"operacion":"UANE CB","asesor":"Dorian Villar Gutierrez","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Nuevo Ingreso","meta":15,"inscritos":0,"cumpMeta":0.0,"falta70":11,"falta80":12,"falta90":14,"falta100":15,"vpa70":0.55,"vpa80":0.6,"vpa90":0.7,"vpa100":0.75},{"operacion":"UANE CB","asesor":"Jairo Rosas Juarez","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Nuevo Ingreso","meta":15,"inscritos":0,"cumpMeta":0.0,"falta70":11,"falta80":12,"falta90":14,"falta100":15,"vpa70":0.55,"vpa80":0.6,"vpa90":0.7,"vpa100":0.75},{"operacion":"UANE CB","asesor":"Daniel Garcia Rojas","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Nuevo Ingreso","meta":15,"inscritos":0,"cumpMeta":0.0,"falta70":11,"falta80":12,"falta90":14,"falta100":15,"vpa70":0.55,"vpa80":0.6,"vpa90":0.7,"vpa100":0.75},{"operacion":"UANE CB","asesor":"Jessica Mariel Diaz Jimenez","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Nuevo Ingreso","meta":15,"inscritos":0,"cumpMeta":0.0,"falta70":11,"falta80":12,"falta90":14,"falta100":15,"vpa70":0.55,"vpa80":0.6,"vpa90":0.7,"vpa100":0.75},{"operacion":"UANE CB","asesor":"Andrimar Ysaher Samantha Diaz Guzman","supervisor":"Samantha Betsabe Garcia Tovias","tipo":"Asesor Nuevo Ingreso","meta":15,"inscritos":0,"cumpMeta":0.0,"falta70":11,"falta80":12,"falta90":14,"falta100":15,"vpa70":0.55,"vpa80":0.6,"vpa90":0.7,"vpa100":0.75},{"operacion":"ULA CB","asesor":"Nadia Angelica Valencia Rangel","supervisor":"Adonai Jhoel Lopez Hernandez","tipo":"Asesor Alto Desempeño","meta":20,"inscritos":0,"cumpMeta":0.0,"falta70":14,"falta80":16,"falta90":18,"falta100":20,"vpa70":0.7,"vpa80":0.8,"vpa90":0.9,"vpa100":1.0},{"operacion":"ULA CB","asesor":"Sandra Alejandra Hernandez Viveros","supervisor":"Adonai Jhoel Lopez Hernandez","tipo":"Asesor Alto Desempeño","meta":20,"inscritos":3,"cumpMeta":0.15,"falta70":11,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.55,"vpa80":0.65,"vpa90":0.75,"vpa100":0.85},{"operacion":"ULA CB","asesor":"Mariana Gomez Cabrera","supervisor":"Adonai Jhoel Lopez Hernandez","tipo":"Asesor Alto Desempeño","meta":20,"inscritos":4,"cumpMeta":0.2,"falta70":10,"falta80":12,"falta90":14,"falta100":16,"vpa70":0.5,"vpa80":0.6,"vpa90":0.7,"vpa100":0.8},{"operacion":"ULA CB","asesor":"Rubi Esmeralda Morales Sanchez","supervisor":"Adonai Jhoel Lopez Hernandez","tipo":"Asesor Alto Desempeño","meta":20,"inscritos":4,"cumpMeta":0.2,"falta70":10,"falta80":12,"falta90":14,"falta100":16,"vpa70":0.5,"vpa80":0.6,"vpa90":0.7,"vpa100":0.8},{"operacion":"ULA CB","asesor":"Valeria Velazquez De Santiago","supervisor":"Angel Esteban Zuniga Alamo","tipo":"Asesor Promedio","meta":15,"inscritos":0,"cumpMeta":0.0,"falta70":11,"falta80":12,"falta90":14,"falta100":15,"vpa70":0.55,"vpa80":0.6,"vpa90":0.7,"vpa100":0.75},{"operacion":"ULA CB","asesor":"Wendy Natalia Montes Ceron","supervisor":"Joana Micaela Roa","tipo":"Asesor Alto Desempeño","meta":20,"inscritos":1,"cumpMeta":0.05,"falta70":13,"falta80":15,"falta90":17,"falta100":19,"vpa70":0.65,"vpa80":0.75,"vpa90":0.85,"vpa100":0.95},{"operacion":"ULA CB","asesor":"Andrea Sherlyn Martinez Estevez","supervisor":"Joana Micaela Roa","tipo":"Asesor Promedio","meta":15,"inscritos":0,"cumpMeta":0.0,"falta70":11,"falta80":12,"falta90":14,"falta100":15,"vpa70":0.55,"vpa80":0.6,"vpa90":0.7,"vpa100":0.75},{"operacion":"UTC CB","asesor":"Ernesto Segundo Cruz","supervisor":"Alfredo Juarez Alcantar","tipo":"Asesor Promedio","meta":21,"inscritos":1,"cumpMeta":0.047619047619047616,"falta70":14,"falta80":16,"falta90":18,"falta100":20,"vpa70":0.7,"vpa80":0.8,"vpa90":0.9,"vpa100":1.0},{"operacion":"UTC CB","asesor":"Carlos Alfredo Ledesma Juarez","supervisor":"Alfredo Juarez Alcantar","tipo":"Asesor Alto Desempeño","meta":26,"inscritos":6,"cumpMeta":0.23076923076923078,"falta70":12,"falta80":15,"falta90":17,"falta100":20,"vpa70":0.6,"vpa80":0.75,"vpa90":0.85,"vpa100":1.0},{"operacion":"UTC CB","asesor":"Julio Cesar Hernandez Velazquez","supervisor":"Alfredo Juarez Alcantar","tipo":"Asesor Promedio","meta":21,"inscritos":3,"cumpMeta":0.14285714285714285,"falta70":12,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.6,"vpa80":0.7,"vpa90":0.8,"vpa100":0.9},{"operacion":"UTC CB","asesor":"Yolotzi Palma Martinez","supervisor":"Alfredo Juarez Alcantar","tipo":"Asesor Promedio","meta":21,"inscritos":0,"cumpMeta":0.0,"falta70":15,"falta80":17,"falta90":19,"falta100":21,"vpa70":0.75,"vpa80":0.85,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTC CB","asesor":"Samuel Alberto Ramirez","supervisor":"Alfredo Juarez Alcantar","tipo":"Asesor Promedio","meta":21,"inscritos":0,"cumpMeta":0.0,"falta70":15,"falta80":17,"falta90":19,"falta100":21,"vpa70":0.75,"vpa80":0.85,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTC CB","asesor":"Jose Eduardo Garcia Gongora","supervisor":"Alfredo Juarez Alcantar","tipo":"Asesor Promedio","meta":21,"inscritos":1,"cumpMeta":0.047619047619047616,"falta70":14,"falta80":16,"falta90":18,"falta100":20,"vpa70":0.7,"vpa80":0.8,"vpa90":0.9,"vpa100":1.0},{"operacion":"UTC CB","asesor":"Jannet Isabel Rios Arias","supervisor":"Alfredo Juarez Alcantar","tipo":"Asesor Promedio","meta":21,"inscritos":2,"cumpMeta":0.09523809523809523,"falta70":13,"falta80":15,"falta90":17,"falta100":19,"vpa70":0.65,"vpa80":0.75,"vpa90":0.85,"vpa100":0.95},{"operacion":"UTC CB","asesor":"Isaul Abraham Gama Hernandez","supervisor":"Alfredo Juarez Alcantar","tipo":"Asesor Promedio","meta":21,"inscritos":3,"cumpMeta":0.14285714285714285,"falta70":12,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.6,"vpa80":0.7,"vpa90":0.8,"vpa100":0.9},{"operacion":"UTC CB","asesor":"Jonathan Hernandez Gomez","supervisor":"Alfredo Juarez Alcantar","tipo":"Asesor Alto Desempeño","meta":26,"inscritos":1,"cumpMeta":0.038461538461538464,"falta70":17,"falta80":20,"falta90":22,"falta100":25,"vpa70":0.85,"vpa80":1.0,"vpa90":1.1,"vpa100":1.25},{"operacion":"UTC CB","asesor":"Brenda Gabriela Torres Froylan","supervisor":"Giovanni Flores Moreno","tipo":"Asesor Promedio","meta":21,"inscritos":4,"cumpMeta":0.19047619047619047,"falta70":11,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.55,"vpa80":0.65,"vpa90":0.75,"vpa100":0.85},{"operacion":"UTC CB","asesor":"Andrea Devars Tellez","supervisor":"Giovanni Flores Moreno","tipo":"Asesor Alto Desempeño","meta":26,"inscritos":2,"cumpMeta":0.07692307692307693,"falta70":16,"falta80":19,"falta90":21,"falta100":24,"vpa70":0.8,"vpa80":0.95,"vpa90":1.05,"vpa100":1.2},{"operacion":"UTC CB","asesor":"Adriana Luz Terrazas Ibanez","supervisor":"Giovanni Flores Moreno","tipo":"Asesor Alto Desempeño","meta":26,"inscritos":2,"cumpMeta":0.07692307692307693,"falta70":16,"falta80":19,"falta90":21,"falta100":24,"vpa70":0.8,"vpa80":0.95,"vpa90":1.05,"vpa100":1.2},{"operacion":"UTC CB","asesor":"Diana Alicia Serrano Benitez","supervisor":"Giovanni Flores Moreno","tipo":"Asesor Promedio","meta":21,"inscritos":3,"cumpMeta":0.14285714285714285,"falta70":12,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.6,"vpa80":0.7,"vpa90":0.8,"vpa100":0.9},{"operacion":"UTC CB","asesor":"Nancy Zapata Canales","supervisor":"Giovanni Flores Moreno","tipo":"Asesor Alto Desempeño","meta":26,"inscritos":9,"cumpMeta":0.34615384615384615,"falta70":9,"falta80":12,"falta90":14,"falta100":17,"vpa70":0.45,"vpa80":0.6,"vpa90":0.7,"vpa100":0.85},{"operacion":"UTC CB","asesor":"Fernando Garcia Yepez","supervisor":"Giovanni Flores Moreno","tipo":"Asesor Promedio","meta":21,"inscritos":3,"cumpMeta":0.14285714285714285,"falta70":12,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.6,"vpa80":0.7,"vpa90":0.8,"vpa100":0.9},{"operacion":"UTC CB","asesor":"Marcela Jare Valdez Mercado","supervisor":"Giovanni Flores Moreno","tipo":"Asesor Alto Desempeño","meta":26,"inscritos":5,"cumpMeta":0.19230769230769232,"falta70":13,"falta80":16,"falta90":18,"falta100":21,"vpa70":0.65,"vpa80":0.8,"vpa90":0.9,"vpa100":1.05},{"operacion":"UTC CB","asesor":"Arturo Isai Tlaxcaltecatl Zane","supervisor":"Giovanni Flores Moreno","tipo":"Asesor Promedio","meta":21,"inscritos":0,"cumpMeta":0.0,"falta70":15,"falta80":17,"falta90":19,"falta100":21,"vpa70":0.75,"vpa80":0.85,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTC CB","asesor":"Pedro Rivera Martinez","supervisor":"Omar Alejandro Trejo Zamora","tipo":"Asesor Promedio","meta":21,"inscritos":1,"cumpMeta":0.047619047619047616,"falta70":14,"falta80":16,"falta90":18,"falta100":20,"vpa70":0.7,"vpa80":0.8,"vpa90":0.9,"vpa100":1.0},{"operacion":"UTC CB","asesor":"Jorge Alejandro Rivero Gomez","supervisor":"Omar Alejandro Trejo Zamora","tipo":"Asesor Promedio","meta":21,"inscritos":3,"cumpMeta":0.14285714285714285,"falta70":12,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.6,"vpa80":0.7,"vpa90":0.8,"vpa100":0.9},{"operacion":"UTC CB","asesor":"Maria Del Rosario Garduno Castillo","supervisor":"Omar Alejandro Trejo Zamora","tipo":"Asesor Promedio","meta":21,"inscritos":6,"cumpMeta":0.2857142857142857,"falta70":9,"falta80":11,"falta90":13,"falta100":15,"vpa70":0.45,"vpa80":0.55,"vpa90":0.65,"vpa100":0.75},{"operacion":"UTC CB","asesor":"Dominga De La Cruz Hernandez","supervisor":"Omar Alejandro Trejo Zamora","tipo":"Asesor Alto Desempeño","meta":26,"inscritos":3,"cumpMeta":0.11538461538461539,"falta70":15,"falta80":18,"falta90":20,"falta100":23,"vpa70":0.75,"vpa80":0.9,"vpa90":1.0,"vpa100":1.15},{"operacion":"UTC CB","asesor":"Elsie Tianne Bermeo Plauchu","supervisor":"Omar Alejandro Trejo Zamora","tipo":"Asesor Alto Desempeño","meta":26,"inscritos":6,"cumpMeta":0.23076923076923078,"falta70":12,"falta80":15,"falta90":17,"falta100":20,"vpa70":0.6,"vpa80":0.75,"vpa90":0.85,"vpa100":1.0},{"operacion":"UTC CB","asesor":"Carmen Montserrat Salinas Bravo","supervisor":"Omar Alejandro Trejo Zamora","tipo":"Asesor Promedio","meta":21,"inscritos":2,"cumpMeta":0.09523809523809523,"falta70":13,"falta80":15,"falta90":17,"falta100":19,"vpa70":0.65,"vpa80":0.75,"vpa90":0.85,"vpa100":0.95},{"operacion":"UTC CB","asesor":"Daniela Ameyali Perez Martinez","supervisor":"Omar Alejandro Trejo Zamora","tipo":"Asesor Promedio","meta":21,"inscritos":1,"cumpMeta":0.047619047619047616,"falta70":14,"falta80":16,"falta90":18,"falta100":20,"vpa70":0.7,"vpa80":0.8,"vpa90":0.9,"vpa100":1.0},{"operacion":"UTC CB","asesor":"Saul Colin Ruiz","supervisor":"Omar Alejandro Trejo Zamora","tipo":"Asesor Promedio","meta":21,"inscritos":4,"cumpMeta":0.19047619047619047,"falta70":11,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.55,"vpa80":0.65,"vpa90":0.75,"vpa100":0.85},{"operacion":"UTC CB","asesor":"Jonathan Alfredo Zaragoza Zacarias","supervisor":"Omar Alejandro Trejo Zamora","tipo":"Asesor Promedio","meta":21,"inscritos":1,"cumpMeta":0.047619047619047616,"falta70":14,"falta80":16,"falta90":18,"falta100":20,"vpa70":0.7,"vpa80":0.8,"vpa90":0.9,"vpa100":1.0},{"operacion":"UTEG CB","asesor":"Magdiel Alejandro Guerra Alfaro","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":1,"cumpMeta":0.043478260869565216,"falta70":15,"falta80":17,"falta90":20,"falta100":22,"vpa70":0.75,"vpa80":0.85,"vpa90":1.0,"vpa100":1.1},{"operacion":"UTEG CB","asesor":"Alfredo Frias Granados","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":0,"cumpMeta":0.0,"falta70":16,"falta80":18,"falta90":21,"falta100":23,"vpa70":0.8,"vpa80":0.9,"vpa90":1.05,"vpa100":1.15},{"operacion":"UTEG CB","asesor":"Guillermo Lopez Magos","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Alto Desempeño","meta":30,"inscritos":3,"cumpMeta":0.1,"falta70":18,"falta80":21,"falta90":24,"falta100":27,"vpa70":0.9,"vpa80":1.05,"vpa90":1.2,"vpa100":1.35},{"operacion":"UTEG CB","asesor":"Ramon Cadena Morales","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":2,"cumpMeta":0.08695652173913043,"falta70":14,"falta80":16,"falta90":19,"falta100":21,"vpa70":0.7,"vpa80":0.8,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTEG CB","asesor":"Pamela Leon Alvarez","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":0,"cumpMeta":0.0,"falta70":16,"falta80":18,"falta90":21,"falta100":23,"vpa70":0.8,"vpa80":0.9,"vpa90":1.05,"vpa100":1.15},{"operacion":"UTEG CB","asesor":"Lizeth Tellez Sanchez","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Alto Desempeño","meta":30,"inscritos":4,"cumpMeta":0.13333333333333333,"falta70":17,"falta80":20,"falta90":23,"falta100":26,"vpa70":0.85,"vpa80":1.0,"vpa90":1.15,"vpa100":1.3},{"operacion":"UTEG CB","asesor":"Mauricio Olvera Marin","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Alto Desempeño","meta":30,"inscritos":9,"cumpMeta":0.3,"falta70":12,"falta80":15,"falta90":18,"falta100":21,"vpa70":0.6,"vpa80":0.75,"vpa90":0.9,"vpa100":1.05},{"operacion":"UTEG CB","asesor":"Daniela Velazquez Fernandez","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Alto Desempeño","meta":30,"inscritos":0,"cumpMeta":0.0,"falta70":21,"falta80":24,"falta90":27,"falta100":30,"vpa70":1.05,"vpa80":1.2,"vpa90":1.35,"vpa100":1.5},{"operacion":"UTEG CB","asesor":"Diego Armando Alonso Reyes","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Alto Desempeño","meta":30,"inscritos":5,"cumpMeta":0.16666666666666666,"falta70":16,"falta80":19,"falta90":22,"falta100":25,"vpa70":0.8,"vpa80":0.95,"vpa90":1.1,"vpa100":1.25},{"operacion":"UTEG CB","asesor":"Nancy Flores Rodriguez","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":2,"cumpMeta":0.08695652173913043,"falta70":14,"falta80":16,"falta90":19,"falta100":21,"vpa70":0.7,"vpa80":0.8,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTEG CB","asesor":"Blanca Berenice Leon Rivas","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":0,"cumpMeta":0.0,"falta70":16,"falta80":18,"falta90":21,"falta100":23,"vpa70":0.8,"vpa80":0.9,"vpa90":1.05,"vpa100":1.15},{"operacion":"UTEG CB","asesor":"Karla Susana Gonzalez Soto","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":2,"cumpMeta":0.08695652173913043,"falta70":14,"falta80":16,"falta90":19,"falta100":21,"vpa70":0.7,"vpa80":0.8,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTEG CB","asesor":"Eduardo David Hernandez Del Valle","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":2,"cumpMeta":0.08695652173913043,"falta70":14,"falta80":16,"falta90":19,"falta100":21,"vpa70":0.7,"vpa80":0.8,"vpa90":0.95,"vpa100":1.05},{"operacion":"UTEG CB","asesor":"Jose Carlos Ruiz Chimal","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Alto Desempeño","meta":30,"inscritos":5,"cumpMeta":0.16666666666666666,"falta70":16,"falta80":19,"falta90":22,"falta100":25,"vpa70":0.8,"vpa80":0.95,"vpa90":1.1,"vpa100":1.25},{"operacion":"UTEG CB","asesor":"Missael Navarro Alvarez","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":1,"cumpMeta":0.043478260869565216,"falta70":15,"falta80":17,"falta90":20,"falta100":22,"vpa70":0.75,"vpa80":0.85,"vpa90":1.0,"vpa100":1.1},{"operacion":"UTEG CB","asesor":"Daniela Moreno Lopez","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":1,"cumpMeta":0.043478260869565216,"falta70":15,"falta80":17,"falta90":20,"falta100":22,"vpa70":0.75,"vpa80":0.85,"vpa90":1.0,"vpa100":1.1},{"operacion":"UTEG CB","asesor":"Santiago Cardenas Garcia","supervisor":"Gustavo David Gonzalez Monroy","tipo":"Asesor Promedio","meta":23,"inscritos":1,"cumpMeta":0.043478260869565216,"falta70":15,"falta80":17,"falta90":20,"falta100":22,"vpa70":0.75,"vpa80":0.85,"vpa90":1.0,"vpa100":1.1}],"ol":[{"operacion":"UANE OL","asesor":"Alejandro Gutierrez Trejo","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Alto Desempeño","meta":40,"inscritos":3,"cumpMeta":0.075,"falta70":25,"falta80":29,"falta90":33,"falta100":37,"vpa70":1.56,"vpa80":1.81,"vpa90":2.06,"vpa100":2.31},{"operacion":"UANE OL","asesor":"Belen Magaly Cruz Garcia","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Super Star","meta":40,"inscritos":26,"cumpMeta":0.65,"falta70":2,"falta80":6,"falta90":10,"falta100":14,"vpa70":0.12,"vpa80":0.38,"vpa90":0.62,"vpa100":0.88},{"operacion":"UANE OL","asesor":"Danna Christina Medina Grijalva","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Nuevo Ingreso","meta":16,"inscritos":3,"cumpMeta":0.1875,"falta70":8,"falta80":10,"falta90":11,"falta100":13,"vpa70":0.5,"vpa80":0.62,"vpa90":0.69,"vpa100":0.81},{"operacion":"UANE OL","asesor":"Edilu Jaimes Velasco","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Alto Desempeño","meta":40,"inscritos":19,"cumpMeta":0.475,"falta70":9,"falta80":13,"falta90":17,"falta100":21,"vpa70":0.56,"vpa80":0.81,"vpa90":1.06,"vpa100":1.31},{"operacion":"UANE OL","asesor":"Jimena Eunice Jimenez Gomez","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Nuevo Ingreso","meta":16,"inscritos":5,"cumpMeta":0.3125,"falta70":6,"falta80":8,"falta90":9,"falta100":11,"vpa70":0.38,"vpa80":0.5,"vpa90":0.56,"vpa100":0.69},{"operacion":"UANE OL","asesor":"Jonathan Daniel Del Valle Barranco","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Nuevo Ingreso","meta":16,"inscritos":3,"cumpMeta":0.1875,"falta70":8,"falta80":10,"falta90":11,"falta100":13,"vpa70":0.5,"vpa80":0.62,"vpa90":0.69,"vpa100":0.81},{"operacion":"UANE OL","asesor":"Juan Carlos Guiza Garcia","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Promedio","meta":28,"inscritos":5,"cumpMeta":0.17857142857142858,"falta70":15,"falta80":17,"falta90":20,"falta100":23,"vpa70":0.94,"vpa80":1.06,"vpa90":1.25,"vpa100":1.44},{"operacion":"UANE OL","asesor":"Kevin Jovanni Rosas Hernandez","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Alto Desempeño","meta":40,"inscritos":11,"cumpMeta":0.275,"falta70":17,"falta80":21,"falta90":25,"falta100":29,"vpa70":1.06,"vpa80":1.31,"vpa90":1.56,"vpa100":1.81},{"operacion":"UANE OL","asesor":"Luis Daniel Monroy Flores","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Alto Desempeño","meta":40,"inscritos":13,"cumpMeta":0.325,"falta70":15,"falta80":19,"falta90":23,"falta100":27,"vpa70":0.94,"vpa80":1.19,"vpa90":1.44,"vpa100":1.69},{"operacion":"UANE OL","asesor":"Luis Fermin Fabila Paredes","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Super Star","meta":40,"inscritos":17,"cumpMeta":0.425,"falta70":11,"falta80":15,"falta90":19,"falta100":23,"vpa70":0.69,"vpa80":0.94,"vpa90":1.19,"vpa100":1.44},{"operacion":"UANE OL","asesor":"Marylin Pamela Trejo Santiago","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Alto Desempeño","meta":40,"inscritos":20,"cumpMeta":0.5,"falta70":8,"falta80":12,"falta90":16,"falta100":20,"vpa70":0.5,"vpa80":0.75,"vpa90":1.0,"vpa100":1.25},{"operacion":"UANE OL","asesor":"Paola Elizabeth Garcia Escalante","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Super Star","meta":40,"inscritos":7,"cumpMeta":0.175,"falta70":21,"falta80":25,"falta90":29,"falta100":33,"vpa70":1.31,"vpa80":1.56,"vpa90":1.81,"vpa100":2.06},{"operacion":"UANE OL","asesor":"Victor Manuel Hernandez Carrillo","supervisor":"Leonel Arturo Rodríguez Cadena","tipo":"Asesor Promedio","meta":28,"inscritos":7,"cumpMeta":0.25,"falta70":13,"falta80":15,"falta90":18,"falta100":21,"vpa70":0.81,"vpa80":0.94,"vpa90":1.12,"vpa100":1.31},{"operacion":"ULA HB","asesor":"Ana Claudia Juarez Rodriguez","supervisor":"Allison Haime Valladares Gonzalez","tipo":"Asesor Alto Desempeño","meta":16,"inscritos":16,"cumpMeta":1.0,"falta70":0,"falta80":0,"falta90":0,"falta100":0,"vpa70":0.0,"vpa80":0.0,"vpa90":0.0,"vpa100":0.0},{"operacion":"ULA HB","asesor":"Araceli Navarrete Apaez","supervisor":"Allison Haime Valladares Gonzalez","tipo":"Asesor Alto Desempeño","meta":16,"inscritos":2,"cumpMeta":0.125,"falta70":9,"falta80":11,"falta90":12,"falta100":14,"vpa70":0.56,"vpa80":0.69,"vpa90":0.75,"vpa100":0.88},{"operacion":"ULA HB","asesor":"Edwin Jovany Manon Chavarria","supervisor":"Allison Haime Valladares Gonzalez","tipo":"Asesor Super Star","meta":21,"inscritos":8,"cumpMeta":0.38095238095238093,"falta70":7,"falta80":9,"falta90":11,"falta100":13,"vpa70":0.44,"vpa80":0.56,"vpa90":0.69,"vpa100":0.81},{"operacion":"ULA HB","asesor":"Maria Eugenia Mondragon Rodriguez","supervisor":"Allison Haime Valladares Gonzalez","tipo":"Asesor Alto Desempeño","meta":16,"inscritos":8,"cumpMeta":0.5,"falta70":3,"falta80":5,"falta90":6,"falta100":8,"vpa70":0.19,"vpa80":0.31,"vpa90":0.38,"vpa100":0.5},{"operacion":"ULA HB","asesor":"Samuel Uriel Fragoso Ramirez","supervisor":"Allison Haime Valladares Gonzalez","tipo":"Asesor Alto Desempeño","meta":16,"inscritos":9,"cumpMeta":0.5625,"falta70":2,"falta80":4,"falta90":5,"falta100":7,"vpa70":0.12,"vpa80":0.25,"vpa90":0.31,"vpa100":0.44},{"operacion":"ULA HB","asesor":"Victor Hugo Pacheco Bravo","supervisor":"Allison Haime Valladares Gonzalez","tipo":"Asesor Alto Desempeño","meta":16,"inscritos":14,"cumpMeta":0.875,"falta70":0,"falta80":0,"falta90":0,"falta100":2,"vpa70":0.0,"vpa80":0.0,"vpa90":0.0,"vpa100":0.12},{"operacion":"ULA HB","asesor":"Victor Manuel Ensastegui Cardoso","supervisor":"Allison Haime Valladares Gonzalez","tipo":"Asesor Super Star","meta":21,"inscritos":6,"cumpMeta":0.2857142857142857,"falta70":9,"falta80":11,"falta90":13,"falta100":15,"vpa70":0.56,"vpa80":0.69,"vpa90":0.81,"vpa100":0.94},{"operacion":"ULA OL","asesor":"Angel Padilla Avila","supervisor":"Adolfo Naim Cerda Soule","tipo":"Asesor Promedio","meta":22,"inscritos":5,"cumpMeta":0.22727272727272727,"falta70":10,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.62,"vpa80":0.81,"vpa90":0.94,"vpa100":1.06},{"operacion":"ULA OL","asesor":"Arturo Ivan Espitia Salas","supervisor":"Adolfo Naim Cerda Soule","tipo":"Asesor Promedio","meta":22,"inscritos":5,"cumpMeta":0.22727272727272727,"falta70":10,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.62,"vpa80":0.81,"vpa90":0.94,"vpa100":1.06},{"operacion":"ULA OL","asesor":"Bryan Dominick Roldan Ontiveros","supervisor":"Adolfo Naim Cerda Soule","tipo":"Asesor Nuevo Ingreso","meta":9,"inscritos":0,"cumpMeta":0.0,"falta70":6,"falta80":7,"falta90":8,"falta100":9,"vpa70":0.38,"vpa80":0.44,"vpa90":0.5,"vpa100":0.56},{"operacion":"ULA OL","asesor":"Carlos Josue Martinez Meneses","supervisor":"Adolfo Naim Cerda Soule","tipo":"Asesor Super Star","meta":32,"inscritos":9,"cumpMeta":0.28125,"falta70":13,"falta80":17,"falta90":20,"falta100":23,"vpa70":0.81,"vpa80":1.06,"vpa90":1.25,"vpa100":1.44},{"operacion":"ULA OL","asesor":"Francisco Jimenez Barrera","supervisor":"Adolfo Naim Cerda Soule","tipo":"Asesor Super Star","meta":32,"inscritos":13,"cumpMeta":0.40625,"falta70":9,"falta80":13,"falta90":16,"falta100":19,"vpa70":0.56,"vpa80":0.81,"vpa90":1.0,"vpa100":1.19},{"operacion":"ULA OL","asesor":"Manuel Isaac Acuna Ceron","supervisor":"Adolfo Naim Cerda Soule","tipo":"Asesor Promedio","meta":22,"inscritos":9,"cumpMeta":0.4090909090909091,"falta70":6,"falta80":9,"falta90":11,"falta100":13,"vpa70":0.38,"vpa80":0.56,"vpa90":0.69,"vpa100":0.81},{"operacion":"ULA OL","asesor":"Mayela Yamile Cruz Hernandez","supervisor":"Adolfo Naim Cerda Soule","tipo":"Asesor Promedio","meta":22,"inscritos":5,"cumpMeta":0.22727272727272727,"falta70":10,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.62,"vpa80":0.81,"vpa90":0.94,"vpa100":1.06},{"operacion":"ULA OL","asesor":"Misael Salvador Morales","supervisor":"Adolfo Naim Cerda Soule","tipo":"Asesor Nuevo Ingreso","meta":9,"inscritos":0,"cumpMeta":0.0,"falta70":6,"falta80":7,"falta90":8,"falta100":9,"vpa70":0.38,"vpa80":0.44,"vpa90":0.5,"vpa100":0.56},{"operacion":"ULA OL","asesor":"Osvaldo Lopez Garcia","supervisor":"Adolfo Naim Cerda Soule","tipo":"Asesor Promedio","meta":22,"inscritos":1,"cumpMeta":0.045454545454545456,"falta70":14,"falta80":17,"falta90":19,"falta100":21,"vpa70":0.88,"vpa80":1.06,"vpa90":1.19,"vpa100":1.31},{"operacion":"ULA OL","asesor":"Alberto Javier Gutierrez Vargas","supervisor":"Brenda Soto Rodriguez","tipo":"Asesor Super Star","meta":32,"inscritos":19,"cumpMeta":0.59375,"falta70":3,"falta80":7,"falta90":10,"falta100":13,"vpa70":0.19,"vpa80":0.44,"vpa90":0.62,"vpa100":0.81},{"operacion":"ULA OL","asesor":"Alexandro Martin Olivares","supervisor":"Brenda Soto Rodriguez","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":9,"cumpMeta":0.32142857142857145,"falta70":11,"falta80":13,"falta90":16,"falta100":19,"vpa70":0.69,"vpa80":0.81,"vpa90":1.0,"vpa100":1.19},{"operacion":"ULA OL","asesor":"Daniel Michel Hernandez Gomez","supervisor":"Brenda Soto Rodriguez","tipo":"Asesor Promedio","meta":22,"inscritos":5,"cumpMeta":0.22727272727272727,"falta70":10,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.62,"vpa80":0.81,"vpa90":0.94,"vpa100":1.06},{"operacion":"ULA OL","asesor":"Jaime Munoz Munoz","supervisor":"Brenda Soto Rodriguez","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":2,"cumpMeta":0.07142857142857142,"falta70":18,"falta80":20,"falta90":23,"falta100":26,"vpa70":1.12,"vpa80":1.25,"vpa90":1.44,"vpa100":1.62},{"operacion":"ULA OL","asesor":"Jose Angel Alba Correa","supervisor":"Brenda Soto Rodriguez","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":3,"cumpMeta":0.10714285714285714,"falta70":17,"falta80":19,"falta90":22,"falta100":25,"vpa70":1.06,"vpa80":1.19,"vpa90":1.38,"vpa100":1.56},{"operacion":"ULA OL","asesor":"Julissa Hilario Flores","supervisor":"Brenda Soto Rodriguez","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":18,"cumpMeta":0.6428571428571429,"falta70":2,"falta80":4,"falta90":7,"falta100":10,"vpa70":0.12,"vpa80":0.25,"vpa90":0.44,"vpa100":0.62},{"operacion":"ULA OL","asesor":"Kevin Gerardo Ruiz Zermeno","supervisor":"Brenda Soto Rodriguez","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":6,"cumpMeta":0.21428571428571427,"falta70":14,"falta80":16,"falta90":19,"falta100":22,"vpa70":0.88,"vpa80":1.0,"vpa90":1.19,"vpa100":1.38},{"operacion":"ULA OL","asesor":"Maya Valeria Posadas Garduno","supervisor":"Brenda Soto Rodriguez","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":17,"cumpMeta":0.6071428571428571,"falta70":3,"falta80":5,"falta90":8,"falta100":11,"vpa70":0.19,"vpa80":0.31,"vpa90":0.5,"vpa100":0.69},{"operacion":"ULA OL","asesor":"Zullith Daizu Barron Elizalde","supervisor":"Brenda Soto Rodriguez","tipo":"Asesor Super Star","meta":32,"inscritos":26,"cumpMeta":0.8125,"falta70":0,"falta80":0,"falta90":3,"falta100":6,"vpa70":0.0,"vpa80":0.0,"vpa90":0.19,"vpa100":0.38},{"operacion":"ULA OL","asesor":"Aline Anahi Gonzalez Nunez","supervisor":"Odwar Alejandro Colin de la Cruz","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":3,"cumpMeta":0.10714285714285714,"falta70":17,"falta80":19,"falta90":22,"falta100":25,"vpa70":1.06,"vpa80":1.19,"vpa90":1.38,"vpa100":1.56},{"operacion":"ULA OL","asesor":"Briza Solis Uscanga","supervisor":"Odwar Alejandro Colin de la Cruz","tipo":"Asesor Super Star","meta":32,"inscritos":17,"cumpMeta":0.53125,"falta70":5,"falta80":9,"falta90":12,"falta100":15,"vpa70":0.31,"vpa80":0.56,"vpa90":0.75,"vpa100":0.94},{"operacion":"ULA OL","asesor":"Daniel Reynoso Sanchez","supervisor":"Odwar Alejandro Colin de la Cruz","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":9,"cumpMeta":0.32142857142857145,"falta70":11,"falta80":13,"falta90":16,"falta100":19,"vpa70":0.69,"vpa80":0.81,"vpa90":1.0,"vpa100":1.19},{"operacion":"ULA OL","asesor":"David Alexis Sereno Zarazua","supervisor":"Odwar Alejandro Colin de la Cruz","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":6,"cumpMeta":0.21428571428571427,"falta70":14,"falta80":16,"falta90":19,"falta100":22,"vpa70":0.88,"vpa80":1.0,"vpa90":1.19,"vpa100":1.38},{"operacion":"ULA OL","asesor":"Fernando Limon Montoya","supervisor":"Odwar Alejandro Colin de la Cruz","tipo":"Asesor Promedio","meta":22,"inscritos":7,"cumpMeta":0.3181818181818182,"falta70":8,"falta80":11,"falta90":13,"falta100":15,"vpa70":0.5,"vpa80":0.69,"vpa90":0.81,"vpa100":0.94},{"operacion":"ULA OL","asesor":"Kevin Oswaldo Xicale Sandoval","supervisor":"Odwar Alejandro Colin de la Cruz","tipo":"Asesor Promedio","meta":22,"inscritos":14,"cumpMeta":0.6363636363636364,"falta70":1,"falta80":4,"falta90":6,"falta100":8,"vpa70":0.06,"vpa80":0.25,"vpa90":0.38,"vpa100":0.5},{"operacion":"ULA OL","asesor":"Laura Halina Aragon Fierros","supervisor":"Odwar Alejandro Colin de la Cruz","tipo":"Asesor Super Star","meta":32,"inscritos":26,"cumpMeta":0.8125,"falta70":0,"falta80":0,"falta90":3,"falta100":6,"vpa70":0.0,"vpa80":0.0,"vpa90":0.19,"vpa100":0.38},{"operacion":"ULA OL","asesor":"Naomi Cerda Soule","supervisor":"Odwar Alejandro Colin de la Cruz","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":15,"cumpMeta":0.5357142857142857,"falta70":5,"falta80":7,"falta90":10,"falta100":13,"vpa70":0.31,"vpa80":0.44,"vpa90":0.62,"vpa100":0.81},{"operacion":"ULA OL","asesor":"Stephani Godinez Escalona","supervisor":"Odwar Alejandro Colin de la Cruz","tipo":"Asesor Promedio","meta":22,"inscritos":8,"cumpMeta":0.36363636363636365,"falta70":7,"falta80":10,"falta90":12,"falta100":14,"vpa70":0.44,"vpa80":0.62,"vpa90":0.75,"vpa100":0.88},{"operacion":"UTC AD","asesor":"Carlos Daniel Guzman Trejo","supervisor":"Alexia Thamar Monterrubio Tapia","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":5,"cumpMeta":0.5,"falta70":2,"falta80":3,"falta90":4,"falta100":5,"vpa70":0.12,"vpa80":0.19,"vpa90":0.25,"vpa100":0.31},{"operacion":"UTC AD","asesor":"Diego Jair Martinez Valencia","supervisor":"Alexia Thamar Monterrubio Tapia","tipo":"Asesor Promedio","meta":22,"inscritos":3,"cumpMeta":0.13636363636363635,"falta70":12,"falta80":15,"falta90":17,"falta100":19,"vpa70":0.75,"vpa80":0.94,"vpa90":1.06,"vpa100":1.19},{"operacion":"UTC AD","asesor":"Elizabeth Rodriguez Merino","supervisor":"Alexia Thamar Monterrubio Tapia","tipo":"Asesor Super Star","meta":34,"inscritos":20,"cumpMeta":0.5882352941176471,"falta70":4,"falta80":7,"falta90":11,"falta100":14,"vpa70":0.25,"vpa80":0.44,"vpa90":0.69,"vpa100":0.88},{"operacion":"UTC AD","asesor":"Grecia Paola Morales Gonzalez","supervisor":"Alexia Thamar Monterrubio Tapia","tipo":"Asesor Super Star","meta":34,"inscritos":16,"cumpMeta":0.47058823529411764,"falta70":8,"falta80":11,"falta90":15,"falta100":18,"vpa70":0.5,"vpa80":0.69,"vpa90":0.94,"vpa100":1.12},{"operacion":"UTC AD","asesor":"Juan Alonso Martinez Hernandez","supervisor":"Alexia Thamar Monterrubio Tapia","tipo":"Asesor Promedio","meta":22,"inscritos":5,"cumpMeta":0.22727272727272727,"falta70":10,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.62,"vpa80":0.81,"vpa90":0.94,"vpa100":1.06},{"operacion":"UTC AD","asesor":"Luz Andrea Leon Cervantes","supervisor":"Alexia Thamar Monterrubio Tapia","tipo":"Asesor Promedio","meta":22,"inscritos":5,"cumpMeta":0.22727272727272727,"falta70":10,"falta80":13,"falta90":15,"falta100":17,"vpa70":0.62,"vpa80":0.81,"vpa90":0.94,"vpa100":1.06},{"operacion":"UTC AD","asesor":"Patricia Lucia Alba Montiel","supervisor":"Alexia Thamar Monterrubio Tapia","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":6,"cumpMeta":0.6,"falta70":1,"falta80":2,"falta90":3,"falta100":4,"vpa70":0.06,"vpa80":0.12,"vpa90":0.19,"vpa100":0.25},{"operacion":"UTC AD","asesor":"Adriana Palma Morales","supervisor":"Brenda Deni Mejia Mendoza","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":4,"cumpMeta":0.4,"falta70":3,"falta80":4,"falta90":5,"falta100":6,"vpa70":0.19,"vpa80":0.25,"vpa90":0.31,"vpa100":0.38},{"operacion":"UTC AD","asesor":"Alejandra Sanchez Cruz","supervisor":"Brenda Deni Mejia Mendoza","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":0,"cumpMeta":0.0,"falta70":7,"falta80":8,"falta90":9,"falta100":10,"vpa70":0.44,"vpa80":0.5,"vpa90":0.56,"vpa100":0.62},{"operacion":"UTC AD","asesor":"Alejandro Noe Lara Rivera","supervisor":"Brenda Deni Mejia Mendoza","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":0,"cumpMeta":0.0,"falta70":7,"falta80":8,"falta90":9,"falta100":10,"vpa70":0.44,"vpa80":0.5,"vpa90":0.56,"vpa100":0.62},{"operacion":"UTC AD","asesor":"Jennifer Aline Soriano Cruz","supervisor":"Brenda Deni Mejia Mendoza","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":0,"cumpMeta":0.0,"falta70":7,"falta80":8,"falta90":9,"falta100":10,"vpa70":0.44,"vpa80":0.5,"vpa90":0.56,"vpa100":0.62},{"operacion":"UTC AD","asesor":"Joselin Ahtziry Espinosa Franco","supervisor":"Brenda Deni Mejia Mendoza","tipo":"Asesor Promedio","meta":22,"inscritos":7,"cumpMeta":0.3181818181818182,"falta70":8,"falta80":11,"falta90":13,"falta100":15,"vpa70":0.5,"vpa80":0.69,"vpa90":0.81,"vpa100":0.94},{"operacion":"UTC AD","asesor":"Karla Gabriela Quiroz Romero","supervisor":"Brenda Deni Mejia Mendoza","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":0,"cumpMeta":0.0,"falta70":7,"falta80":8,"falta90":9,"falta100":10,"vpa70":0.44,"vpa80":0.5,"vpa90":0.56,"vpa100":0.62},{"operacion":"UTC AD","asesor":"Leonardo Sua Moreno Reyes","supervisor":"Brenda Deni Mejia Mendoza","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":5,"cumpMeta":0.17857142857142858,"falta70":15,"falta80":17,"falta90":20,"falta100":23,"vpa70":0.94,"vpa80":1.06,"vpa90":1.25,"vpa100":1.44},{"operacion":"UTC AD","asesor":"Mayra Jazmin Gutierrez Yotoco","supervisor":"Brenda Deni Mejia Mendoza","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":12,"cumpMeta":1.2,"falta70":0,"falta80":0,"falta90":0,"falta100":0,"vpa70":0.0,"vpa80":0.0,"vpa90":0.0,"vpa100":0.0},{"operacion":"UTC AD","asesor":"Nancy Deyanira Pina Monroy","supervisor":"Brenda Deni Mejia Mendoza","tipo":"Asesor Super Star","meta":34,"inscritos":27,"cumpMeta":0.7941176470588235,"falta70":0,"falta80":0,"falta90":4,"falta100":7,"vpa70":0.0,"vpa80":0.0,"vpa90":0.25,"vpa100":0.44},{"operacion":"UTC AD","asesor":"Rita Indira Urena Jimenez","supervisor":"Brenda Deni Mejia Mendoza","tipo":"Asesor Promedio","meta":22,"inscritos":12,"cumpMeta":0.5454545454545454,"falta70":3,"falta80":6,"falta90":8,"falta100":10,"vpa70":0.19,"vpa80":0.38,"vpa90":0.5,"vpa100":0.62},{"operacion":"UTC AD","asesor":"Damian Garcia Ortiz","supervisor":"Mayra Alejandra Lara Uscanga","tipo":"Asesor Promedio","meta":22,"inscritos":4,"cumpMeta":0.18181818181818182,"falta70":11,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.69,"vpa80":0.88,"vpa90":1.0,"vpa100":1.12},{"operacion":"UTC AD","asesor":"Flor Quetzaly Olguin Merida","supervisor":"Mayra Alejandra Lara Uscanga","tipo":"Asesor Promedio","meta":22,"inscritos":12,"cumpMeta":0.5454545454545454,"falta70":3,"falta80":6,"falta90":8,"falta100":10,"vpa70":0.19,"vpa80":0.38,"vpa90":0.5,"vpa100":0.62},{"operacion":"UTC AD","asesor":"Hector Gerardo Aguilar Tinoco","supervisor":"Mayra Alejandra Lara Uscanga","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":0,"cumpMeta":0.0,"falta70":7,"falta80":8,"falta90":9,"falta100":10,"vpa70":0.44,"vpa80":0.5,"vpa90":0.56,"vpa100":0.62},{"operacion":"UTC AD","asesor":"Jesus Galindo Brandon","supervisor":"Mayra Alejandra Lara Uscanga","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":0,"cumpMeta":0.0,"falta70":7,"falta80":8,"falta90":9,"falta100":10,"vpa70":0.44,"vpa80":0.5,"vpa90":0.56,"vpa100":0.62},{"operacion":"UTC AD","asesor":"Jonathan Castillo Velasco","supervisor":"Mayra Alejandra Lara Uscanga","tipo":"Asesor Promedio","meta":22,"inscritos":9,"cumpMeta":0.4090909090909091,"falta70":6,"falta80":9,"falta90":11,"falta100":13,"vpa70":0.38,"vpa80":0.56,"vpa90":0.69,"vpa100":0.81},{"operacion":"UTC AD","asesor":"Jose Alberto Dominguez Amado","supervisor":"Mayra Alejandra Lara Uscanga","tipo":"Asesor Alto Desempeño","meta":28,"inscritos":8,"cumpMeta":0.2857142857142857,"falta70":12,"falta80":14,"falta90":17,"falta100":20,"vpa70":0.75,"vpa80":0.88,"vpa90":1.06,"vpa100":1.25},{"operacion":"UTC AD","asesor":"Leslie Monserrat Xicale Sandoval","supervisor":"Mayra Alejandra Lara Uscanga","tipo":"Asesor Super Star","meta":34,"inscritos":14,"cumpMeta":0.4117647058823529,"falta70":10,"falta80":13,"falta90":17,"falta100":20,"vpa70":0.62,"vpa80":0.81,"vpa90":1.06,"vpa100":1.25},{"operacion":"UTC AD","asesor":"Luis Alejandro Rodriguez Paz","supervisor":"Mayra Alejandra Lara Uscanga","tipo":"Asesor Nuevo Ingreso","meta":10,"inscritos":2,"cumpMeta":0.2,"falta70":5,"falta80":6,"falta90":7,"falta100":8,"vpa70":0.31,"vpa80":0.38,"vpa90":0.44,"vpa100":0.5},{"operacion":"UTC AD","asesor":"Maria Fernanda Salazar Guevara","supervisor":"Mayra Alejandra Lara Uscanga","tipo":"Asesor Super Star","meta":34,"inscritos":9,"cumpMeta":0.2647058823529412,"falta70":15,"falta80":18,"falta90":22,"falta100":25,"vpa70":0.94,"vpa80":1.12,"vpa90":1.38,"vpa100":1.56},{"operacion":"UTC AD","asesor":"Mercedes Viridiana Villeda Lucero","supervisor":"Mayra Alejandra Lara Uscanga","tipo":"Asesor Promedio","meta":22,"inscritos":4,"cumpMeta":0.18181818181818182,"falta70":11,"falta80":14,"falta90":16,"falta100":18,"vpa70":0.69,"vpa80":0.88,"vpa90":1.0,"vpa100":1.12},{"operacion":"UTEG OL","asesor":"Alejandra Valle Godinez","supervisor":"Brandon Cardenas Garcia","tipo":"Asesor Alto Desempeño","meta":45,"inscritos":29,"cumpMeta":0.6444444444444445,"falta70":3,"falta80":7,"falta90":12,"falta100":16,"vpa70":0.19,"vpa80":0.44,"vpa90":0.75,"vpa100":1.0},{"operacion":"UTEG OL","asesor":"Arturo Hernandez Garcia","supervisor":"Brandon Cardenas Garcia","tipo":"Asesor Super Star","meta":55,"inscritos":40,"cumpMeta":0.7272727272727273,"falta70":0,"falta80":4,"falta90":10,"falta100":15,"vpa70":0.0,"vpa80":0.25,"vpa90":0.62,"vpa100":0.94},{"operacion":"UTEG OL","asesor":"Carolina Mejia Martinez","supervisor":"Brandon Cardenas Garcia","tipo":"Asesor Super Star","meta":55,"inscritos":52,"cumpMeta":0.9454545454545454,"falta70":0,"falta80":0,"falta90":0,"falta100":3,"vpa70":0.0,"vpa80":0.0,"vpa90":0.0,"vpa100":0.19},{"operacion":"UTEG OL","asesor":"Hector Manuel Gonzalez Trujillo","supervisor":"Brandon Cardenas Garcia","tipo":"Asesor Alto Desempeño","meta":45,"inscritos":16,"cumpMeta":0.35555555555555557,"falta70":16,"falta80":20,"falta90":25,"falta100":29,"vpa70":1.0,"vpa80":1.25,"vpa90":1.56,"vpa100":1.81},{"operacion":"UTEG OL","asesor":"Karla Adriana Hernandez Lopez","supervisor":"Brandon Cardenas Garcia","tipo":"Asesor Promedio","meta":42,"inscritos":2,"cumpMeta":0.047619047619047616,"falta70":27,"falta80":32,"falta90":36,"falta100":40,"vpa70":1.69,"vpa80":2.0,"vpa90":2.25,"vpa100":2.5},{"operacion":"UTEG OL","asesor":"Kristoff Samuel Monroy Sandoval","supervisor":"Brandon Cardenas Garcia","tipo":"Asesor Promedio","meta":42,"inscritos":18,"cumpMeta":0.42857142857142855,"falta70":11,"falta80":16,"falta90":20,"falta100":24,"vpa70":0.69,"vpa80":1.0,"vpa90":1.25,"vpa100":1.5},{"operacion":"UTEG OL","asesor":"Perla Marina Arzate Gomez","supervisor":"Brandon Cardenas Garcia","tipo":"Asesor Alto Desempeño","meta":45,"inscritos":23,"cumpMeta":0.5111111111111111,"falta70":9,"falta80":13,"falta90":18,"falta100":22,"vpa70":0.56,"vpa80":0.81,"vpa90":1.12,"vpa100":1.38},{"operacion":"UTEG OL","asesor":"Rodrigo Mariano Gonzalez Sanchez","supervisor":"Brandon Cardenas Garcia","tipo":"Asesor Alto Desempeño","meta":45,"inscritos":25,"cumpMeta":0.5555555555555556,"falta70":7,"falta80":11,"falta90":16,"falta100":20,"vpa70":0.44,"vpa80":0.69,"vpa90":1.0,"vpa100":1.25},{"operacion":"UTEG OL","asesor":"Diego Dominguez Rodriguez","supervisor":"Gustavo Sartillo Rodriguez","tipo":"Asesor Promedio","meta":42,"inscritos":23,"cumpMeta":0.5476190476190477,"falta70":6,"falta80":11,"falta90":15,"falta100":19,"vpa70":0.38,"vpa80":0.69,"vpa90":0.94,"vpa100":1.19},{"operacion":"UTEG OL","asesor":"Julio Cesar Lopez Mendoza","supervisor":"Gustavo Sartillo Rodriguez","tipo":"Asesor Super Star","meta":55,"inscritos":31,"cumpMeta":0.5636363636363636,"falta70":8,"falta80":13,"falta90":19,"falta100":24,"vpa70":0.5,"vpa80":0.81,"vpa90":1.19,"vpa100":1.5},{"operacion":"UTEG OL","asesor":"Noemi Ramirez Quezada","supervisor":"Gustavo Sartillo Rodriguez","tipo":"Asesor Alto Desempeño","meta":45,"inscritos":17,"cumpMeta":0.37777777777777777,"falta70":15,"falta80":19,"falta90":24,"falta100":28,"vpa70":0.94,"vpa80":1.19,"vpa90":1.5,"vpa100":1.75},{"operacion":"UTEG OL","asesor":"Osiris Belem Rios Chavez","supervisor":"Gustavo Sartillo Rodriguez","tipo":"Asesor Promedio","meta":42,"inscritos":9,"cumpMeta":0.21428571428571427,"falta70":20,"falta80":25,"falta90":29,"falta100":33,"vpa70":1.25,"vpa80":1.56,"vpa90":1.81,"vpa100":2.06}],"periods":{"plantel":{"inicio":"2026-05-01","fin":"2026-05-31","corte":"2026-05-07","dias":26.0,"diasACorte":6.0,"diasRestantes":20.0},"cc_cb":{"inicio":"2026-05-01","fin":"2026-05-31","corte":"2026-05-07","dias":26.0,"diasACorte":6.0,"diasRestantes":20.0},"ol":{"inicio":"2026-04-23","fin":"2026-05-26","corte":"2026-05-07","diasIntake":29.0,"diasACorte":13.0,"diasRestantes":16.0}}};
+
+const PAGES = {
+  plantel: {
+    label: 'Cump_plantel',
+    period: DATA.periods.plantel,
+    advisors: DATA.plantel,
+    groupKey: 'plantel',
+    groupLabel: 'Plantel',
+    groupLabelPlural: 'Planteles',
+    filterLabels: { f1: 'Operación', f2: 'Plantel', f3: 'Tipo de asesor' },
+    operationLabel: 'Operación / Marca',
+  },
+  cc_cb: {
+    label: 'CumpCC_CB',
+    period: DATA.periods.cc_cb,
+    advisors: DATA.cc_cb,
+    groupKey: 'supervisor',
+    groupLabel: 'Supervisor',
+    groupLabelPlural: 'Supervisores',
+    filterLabels: { f1: 'Operación', f2: 'Supervisor', f3: 'Tipo de asesor' },
+    operationLabel: 'Operación',
+  },
+  ol: {
+    label: 'Cump_OL',
+    period: DATA.periods.ol,
+    advisors: DATA.ol,
+    groupKey: 'supervisor',
+    groupLabel: 'Supervisor',
+    groupLabelPlural: 'Supervisores',
+    filterLabels: { f1: 'Operación', f2: 'Supervisor', f3: 'Tipo de asesor' },
+    operationLabel: 'Operación',
+  },
+};
+
+let state = {
+  page: 'plantel',
+  f1: '', f2: '', f3: '',
+  search: '',
+  sortKey: 'cumpMeta',
+  sortDir: 'desc',
+};
+
+const fmtDate = (isoStr) => {
+  if (!isoStr) return '—';
+  const d = new Date(isoStr + 'T00:00:00');
+  if (isNaN(d)) return isoStr;
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${d.getDate()} ${meses[d.getMonth()]} ${d.getFullYear()}`;
+};
+const pct = (v, decimals = 1) => `${(v * 100).toFixed(decimals)}%`;
+const fmtNum = (v) => (v ?? 0).toLocaleString('es-MX');
+
+function colorClass(c) {
+  if (c >= 1) return 'green';
+  if (c >= 0.9) return 'orange';
+  if (c >= 0.7) return 'amber';
+  return 'red';
+}
+
+function escapeHtml(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+const escapeAttr = escapeHtml;
+
+const icons = {
+  filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  empty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>',
+};
+
+function init() {
+  document.getElementById('count-plantel').textContent = DATA.plantel.length;
+  document.getElementById('count-cc_cb').textContent   = DATA.cc_cb.length;
+  document.getElementById('count-ol').textContent      = DATA.ol.length;
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchPage(btn.dataset.page));
+  });
+  document.getElementById('f-1').addEventListener('change', onF1Change);
+  document.getElementById('f-2').addEventListener('change', onF2Change);
+  document.getElementById('f-3').addEventListener('change', onF3Change);
+  document.getElementById('btnClearFilters').addEventListener('click', clearFilters);
+
+  switchPage('plantel');
+}
+
+function switchPage(page) {
+  state.page = page;
+  state.f1 = state.f2 = state.f3 = '';
+  state.search = '';
+  state.sortKey = 'cumpMeta';
+  state.sortDir = 'desc';
+
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === page);
+  });
+
+  const cfg = PAGES[page];
+  document.getElementById('lbl-1').textContent = cfg.filterLabels.f1;
+  document.getElementById('lbl-2').textContent = cfg.filterLabels.f2;
+  document.getElementById('lbl-3').textContent = cfg.filterLabels.f3;
+  document.getElementById('filtersKicker').textContent = cfg.label;
+
+  renderPeriod();
+  populateFilters();
+  document.getElementById('headerMeta').textContent =
+    `${cfg.label} · ${cfg.advisors.length} asesores · Corte ${fmtDate(cfg.period.corte)}`;
+  render();
+}
+
+function renderPeriod() {
+  const p = PAGES[state.page].period;
+  document.getElementById('periodStrip').innerHTML = `
+    <span>Periodo: <strong>${fmtDate(p.inicio)} al ${fmtDate(p.fin)}</strong></span>
+    <span class="sep">·</span>
+    <span>Corte: <strong>${fmtDate(p.corte)}</strong></span>
+    <span class="sep">·</span>
+    <span>Días restantes: <strong>${p.diasRestantes ?? '—'}</strong></span>
+  `;
+}
+
+function populateFilters() {
+  const cfg = PAGES[state.page];
+  const ops = [...new Set(cfg.advisors.map(a => a.operacion).filter(Boolean))].sort();
+  document.getElementById('f-1').innerHTML =
+    `<option value="">Todas las operaciones</option>` +
+    ops.map(o => `<option value="${escapeAttr(o)}">${escapeHtml(o)}</option>`).join('');
+  populateF2();
+  populateF3();
+}
+
+function populateF2() {
+  const cfg = PAGES[state.page];
+  let pool = cfg.advisors;
+  if (state.f1) pool = pool.filter(a => a.operacion === state.f1);
+  const groups = [...new Set(pool.map(a => a[cfg.groupKey]).filter(Boolean))].sort();
+  const allLabel = cfg.groupLabel === 'Plantel' ? 'Todos los planteles' : 'Todos los supervisores';
+  document.getElementById('f-2').innerHTML =
+    `<option value="">${allLabel}</option>` +
+    groups.map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
+  if (state.f2 && !groups.includes(state.f2)) state.f2 = '';
+  document.getElementById('f-2').value = state.f2;
+}
+
+function populateF3() {
+  const cfg = PAGES[state.page];
+  let pool = cfg.advisors;
+  if (state.f1) pool = pool.filter(a => a.operacion === state.f1);
+  if (state.f2) pool = pool.filter(a => a[cfg.groupKey] === state.f2);
+  const tipos = [...new Set(pool.map(a => a.tipo).filter(Boolean))].sort();
+  document.getElementById('f-3').innerHTML =
+    `<option value="">Todos los tipos</option>` +
+    tipos.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
+  if (state.f3 && !tipos.includes(state.f3)) state.f3 = '';
+  document.getElementById('f-3').value = state.f3;
+}
+
+function onF1Change() {
+  state.f1 = document.getElementById('f-1').value;
+  state.f2 = ''; state.f3 = '';
+  populateF2(); populateF3(); render();
+}
+function onF2Change() {
+  state.f2 = document.getElementById('f-2').value;
+  state.f3 = '';
+  populateF3(); render();
+}
+function onF3Change() {
+  state.f3 = document.getElementById('f-3').value;
+  render();
+}
+function clearFilters() {
+  state.f1 = state.f2 = state.f3 = '';
+  state.search = '';
+  document.getElementById('f-1').value = '';
+  populateF2(); populateF3(); render();
+}
+
+function getFilteredAdvisors() {
+  const cfg = PAGES[state.page];
+  let pool = cfg.advisors;
+  if (state.f1) pool = pool.filter(a => a.operacion === state.f1);
+  if (state.f2) pool = pool.filter(a => a[cfg.groupKey] === state.f2);
+  if (state.f3) pool = pool.filter(a => a.tipo === state.f3);
+  return pool;
+}
+
+function computeStats(advisors) {
+  const withMeta = advisors.filter(a => a.meta > 0);
+  const total = advisors.length;
+  const totalConMeta = withMeta.length;
+  const sinMeta = total - totalConMeta;
+  if (totalConMeta === 0) {
+    return {
+      total, totalConMeta, sinMeta,
+      avgCump: 0, totalMeta: 0, totalInscritos: 0, cumpGlobal: 0,
+      ranges: { red: 0, amber: 0, orange: 0, green: 0 },
+    };
+  }
+  const avgCump = withMeta.reduce((s, a) => s + a.cumpMeta, 0) / totalConMeta;
+  const totalMeta = withMeta.reduce((s, a) => s + a.meta, 0);
+  const totalInscritos = withMeta.reduce((s, a) => s + a.inscritos, 0);
+  const cumpGlobal = totalMeta > 0 ? totalInscritos / totalMeta : 0;
+  const ranges = { red: 0, amber: 0, orange: 0, green: 0 };
+  withMeta.forEach(a => {
+    if (a.cumpMeta >= 1) ranges.green++;
+    else if (a.cumpMeta >= 0.9) ranges.orange++;
+    else if (a.cumpMeta >= 0.7) ranges.amber++;
+    else ranges.red++;
+  });
+  return { total, totalConMeta, sinMeta, avgCump, totalMeta, totalInscritos, cumpGlobal, ranges };
+}
+
+function computeBreakdown(advisors) {
+  const cfg = PAGES[state.page];
+  const map = {};
+  for (const a of advisors) {
+    if (!a.meta) continue;
+    const key = a[cfg.groupKey] || 'Sin asignar';
+    if (!map[key]) map[key] = { name: key, count: 0, meta: 0, inscritos: 0, cumpSum: 0 };
+    map[key].count++;
+    map[key].meta += a.meta;
+    map[key].inscritos += a.inscritos;
+    map[key].cumpSum += a.cumpMeta;
+  }
+  const result = Object.values(map).map(g => ({
+    ...g,
+    cumpAvg: g.cumpSum / g.count,
+    cumpGlobal: g.meta > 0 ? g.inscritos / g.meta : 0,
+  }));
+  result.sort((a, b) => b.cumpGlobal - a.cumpGlobal);
+  return result;
+}
+
+function render() {
+  const cfg = PAGES[state.page];
+  const advisors = getFilteredAdvisors();
+  const hasFilter = !!(state.f1 || state.f2 || state.f3 || state.search);
+  document.getElementById('btnClearFilters').disabled = !hasFilter;
+
+  const stats = computeStats(advisors);
+  const breakdown = computeBreakdown(advisors);
+
+  const dashboard = document.getElementById('dashboard');
+  dashboard.innerHTML = `
+    <div class="fade-in">
+      ${renderScopePill(advisors)}
+      ${renderKPIs(stats, cfg)}
+      ${renderDistribution(stats)}
+      ${stats.total > 0 ? renderBreakdown(breakdown, cfg) : ''}
+      ${renderTable(advisors, cfg)}
+      <div class="legal-note">
+        ${icons.alert}
+        <div><strong>Nota:</strong> La información tiene carácter exclusivamente ilustrativo e informativo. Los valores corresponden a un cálculo preliminar con base en las ventas registradas en Salesforce y no constituyen un monto definitivo de cálculo o pago. Debe ser validada por Compensaciones y Control Interno conforme a políticas establecidas (en banner y que no corresponda a una matrícula ya pagada).</div>
+      </div>
+    </div>
+  `;
+
+  const searchInput = dashboard.querySelector('#tableSearch');
+  if (searchInput) {
+    searchInput.value = state.search;
+    searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderTableOnly();
+    });
+  }
+  dashboard.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.sortKey === k) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = k;
+        state.sortDir = (k === 'asesor' || k === 'operacion' || k === 'group' || k === 'tipo') ? 'asc' : 'desc';
+      }
+      renderTableOnly();
+    });
+  });
+}
+
+function renderTableOnly() {
+  const cfg = PAGES[state.page];
+  const advisors = getFilteredAdvisors();
+  const wrap = document.getElementById('tableWrap');
+  if (!wrap) return;
+  wrap.outerHTML = renderTable(advisors, cfg);
+  const searchInput = document.getElementById('tableSearch');
+  if (searchInput) {
+    searchInput.value = state.search;
+    // Keep cursor at end after re-render
+    const len = searchInput.value.length;
+    searchInput.focus();
+    searchInput.setSelectionRange(len, len);
+    searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderTableOnly();
+    });
+  }
+  document.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.sortKey === k) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = k;
+        state.sortDir = (k === 'asesor' || k === 'operacion' || k === 'group' || k === 'tipo') ? 'asc' : 'desc';
+      }
+      renderTableOnly();
+    });
+  });
+}
+
+function renderScopePill(advisors) {
+  const cfg = PAGES[state.page];
+  const parts = [];
+  parts.push(`<span><strong>${advisors.length}</strong> asesor${advisors.length === 1 ? '' : 'es'}</span>`);
+  if (state.f1) parts.push(`<span class="pill-sep">·</span><span>${escapeHtml(state.f1)}</span>`);
+  if (state.f2) parts.push(`<span class="pill-sep">·</span><span>${escapeHtml(cfg.groupLabel)}: <strong>${escapeHtml(state.f2)}</strong></span>`);
+  if (state.f3) parts.push(`<span class="pill-sep">·</span><span>${escapeHtml(state.f3)}</span>`);
+  if (!state.f1 && !state.f2 && !state.f3) parts.push(`<span class="pill-sep">·</span><span>Vista global</span>`);
+  return `<div class="scope-pill">${icons.filter} ${parts.join(' ')}</div>`;
+}
+
+function renderKPIs(stats, cfg) {
+  if (stats.total === 0) {
+    return `
+      <div class="empty-state" style="background:var(--surface);border:1px dashed var(--stone-300);border-radius:16px;margin-bottom:24px">
+        ${icons.empty}
+        <h3>Sin resultados</h3>
+        <p>No hay asesores que coincidan con los filtros actuales.</p>
+      </div>
+    `;
+  }
+  const cClass = colorClass(stats.cumpGlobal);
+  const avgClass = colorClass(stats.avgCump);
+  return `
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-asesores">
+        <div class="kpi-label">Asesores</div>
+        <div class="kpi-value">${fmtNum(stats.total)}</div>
+        <div class="kpi-sub">${stats.totalConMeta} con meta${stats.sinMeta > 0 ? ` · <strong>${stats.sinMeta}</strong> sin meta` : ''}</div>
+      </div>
+      <div class="kpi-card kpi-meta">
+        <div class="kpi-label">Meta total NI</div>
+        <div class="kpi-value">${fmtNum(stats.totalMeta)}</div>
+        <div class="kpi-sub">Inscritos: <strong>${fmtNum(stats.totalInscritos)}</strong></div>
+      </div>
+      <div class="kpi-card kpi-cump">
+        <div class="kpi-label">Cumplimiento global</div>
+        <div class="kpi-value serif colored v-${cClass}">${pct(stats.cumpGlobal)}</div>
+        <div class="kpi-sub">Inscritos / Meta total</div>
+      </div>
+      <div class="kpi-card kpi-pct">
+        <div class="kpi-label">Cumplimiento promedio</div>
+        <div class="kpi-value serif colored v-${avgClass}">${pct(stats.avgCump)}</div>
+        <div class="kpi-sub">Promedio de % por asesor</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDistribution(stats) {
+  if (stats.totalConMeta === 0) return '';
+  const r = stats.ranges;
+  const T = stats.totalConMeta;
+  const segPct = k => (r[k] / T * 100);
+  const seg = (k, label) => {
+    const w = segPct(k);
+    if (w === 0) return '';
+    const txt = w >= 8 ? `${r[k]} · ${w.toFixed(0)}%` : (w >= 4 ? `${r[k]}` : '');
+    return `<div class="dist-bar-segment r-${k}" style="width:${w}%" title="${label}: ${r[k]} asesores (${w.toFixed(1)}%)">${txt}</div>`;
+  };
+  return `
+    <div class="distribution">
+      <div class="distribution-head">
+        <h3 class="distribution-title">Distribución por rango de cumplimiento</h3>
+        <span class="distribution-meta">Sobre <strong>${stats.totalConMeta}</strong> asesores con meta</span>
+      </div>
+      <div class="dist-bar">
+        ${seg('red', '<70%')}
+        ${seg('amber', '70-89%')}
+        ${seg('orange', '90-99%')}
+        ${seg('green', '≥100%')}
+      </div>
+      <div class="dist-legend">
+        <div class="dist-legend-item r-red">
+          <div class="dist-legend-range">&lt; 70%</div>
+          <div class="dist-legend-num">${r.red}</div>
+          <div class="dist-legend-pct">${pct(r.red / T)} del total</div>
+        </div>
+        <div class="dist-legend-item r-amber">
+          <div class="dist-legend-range">70 – 89%</div>
+          <div class="dist-legend-num">${r.amber}</div>
+          <div class="dist-legend-pct">${pct(r.amber / T)} del total</div>
+        </div>
+        <div class="dist-legend-item r-orange">
+          <div class="dist-legend-range">90 – 99%</div>
+          <div class="dist-legend-num">${r.orange}</div>
+          <div class="dist-legend-pct">${pct(r.orange / T)} del total</div>
+        </div>
+        <div class="dist-legend-item r-green">
+          <div class="dist-legend-range">≥ 100%</div>
+          <div class="dist-legend-num">${r.green}</div>
+          <div class="dist-legend-pct">${pct(r.green / T)} del total</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderBreakdown(breakdown, cfg) {
+  if (breakdown.length <= 1) return '';
+  const rows = breakdown.map(g => {
+    const c = colorClass(g.cumpGlobal);
+    const w = Math.min(g.cumpGlobal * 100, 100).toFixed(1);
+    return `
+      <div class="breakdown-row">
+        <div class="breakdown-name">
+          <span>${escapeHtml(g.name)}</span>
+          <span class="breakdown-name-sub">${g.count} ases.</span>
+        </div>
+        <div class="breakdown-num"><strong>${fmtNum(g.inscritos)}</strong> / ${fmtNum(g.meta)}</div>
+        <div class="breakdown-bar">
+          <div class="breakdown-bar-fill f-${c}" style="width:${w}%"></div>
+        </div>
+        <div class="breakdown-pct v-${c}">${pct(g.cumpGlobal)}</div>
+      </div>
+    `;
+  }).join('');
+  return `
+    <div class="breakdown">
+      <div class="breakdown-head">
+        <h3 class="breakdown-title">Cumplimiento por ${escapeHtml(cfg.groupLabel.toLowerCase())}</h3>
+        <span class="distribution-meta">${breakdown.length} ${escapeHtml(cfg.groupLabelPlural.toLowerCase())} · ordenado por % global</span>
+      </div>
+      <div class="breakdown-list">
+        ${rows}
+      </div>
+    </div>
+  `;
+}
+
+function renderTable(advisors, cfg) {
+  const searchTerm = state.search.trim().toLowerCase();
+  let filtered = advisors;
+  if (searchTerm) {
+    filtered = advisors.filter(a =>
+      String(a.asesor).toLowerCase().includes(searchTerm) ||
+      String(a.operacion).toLowerCase().includes(searchTerm) ||
+      String(a[cfg.groupKey] || '').toLowerCase().includes(searchTerm) ||
+      String(a.tipo || '').toLowerCase().includes(searchTerm)
+    );
+  }
+
+  const sortKey = state.sortKey;
+  const dir = state.sortDir === 'asc' ? 1 : -1;
+  filtered = [...filtered].sort((a, b) => {
+    let av, bv;
+    if (sortKey === 'group') { av = a[cfg.groupKey] || ''; bv = b[cfg.groupKey] || ''; }
+    else { av = a[sortKey]; bv = b[sortKey]; }
+    if (av === null || av === undefined) av = '';
+    if (bv === null || bv === undefined) bv = '';
+    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+    return String(av).localeCompare(String(bv), 'es') * dir;
+  });
+
+  const sortClass = key => {
+    if (state.sortKey !== key) return 'sortable';
+    return state.sortDir === 'asc' ? 'sort-asc' : 'sort-desc';
+  };
+
+  if (advisors.length === 0) {
+    return '<div id="tableWrap"></div>';
+  }
+  if (filtered.length === 0) {
+    return `<div id="tableWrap"><div class="table-card">
+      <div class="table-head">
+        <h3 class="table-title">Detalle por asesor</h3>
+        <span class="table-meta">${advisors.length} asesor${advisors.length === 1 ? '' : 'es'} en total</span>
+      </div>
+      <div class="table-search-wrap">
+        <input id="tableSearch" type="search" class="table-search" placeholder="Buscar asesor, operación, grupo o tipo…" value="${escapeAttr(state.search)}">
+      </div>
+      <div class="empty-state">${icons.empty}<h3>Sin coincidencias</h3><p>Tu búsqueda no encontró asesores. Prueba con otros términos.</p></div>
+    </div></div>`;
+  }
+
+  const rows = filtered.map(a => {
+    const cClass = colorClass(a.cumpMeta);
+    return `
+      <tr>
+        <td class="col-name">${escapeHtml(a.asesor)}</td>
+        <td>${escapeHtml(a.operacion)}</td>
+        <td>${escapeHtml(a[cfg.groupKey] || '—')}</td>
+        <td><span class="tipo-tag">${escapeHtml(a.tipo || '—')}</span></td>
+        <td class="num">${a.meta || 0}</td>
+        <td class="num">${a.inscritos || 0}</td>
+        <td class="center">
+          <span class="cump-badge b-${cClass}">
+            <span class="dot"></span>
+            ${a.meta > 0 ? pct(a.cumpMeta) : '—'}
+          </span>
+        </td>
+        <td class="num">${a.falta100 || 0}</td>
+      </tr>
+    `;
+  }).join('');
+
+  return `
+    <div id="tableWrap">
+      <div class="table-card">
+        <div class="table-head">
+          <h3 class="table-title">Detalle por asesor</h3>
+          <span class="table-meta">${state.search ? `<strong>${filtered.length}</strong> de <strong>${advisors.length}</strong> asesores` : `<strong>${filtered.length}</strong> asesor${filtered.length === 1 ? '' : 'es'}`}</span>
+        </div>
+        <div class="table-search-wrap">
+          <input id="tableSearch" type="search" class="table-search" placeholder="Buscar asesor, operación, grupo o tipo…" value="${escapeAttr(state.search)}">
+        </div>
+        <div class="table-scroll">
+          <table class="asesores-table">
+            <thead>
+              <tr>
+                <th data-sort="asesor" class="${sortClass('asesor')}">Asesor</th>
+                <th data-sort="operacion" class="${sortClass('operacion')}">${escapeHtml(cfg.operationLabel)}</th>
+                <th data-sort="group" class="${sortClass('group')}">${escapeHtml(cfg.groupLabel)}</th>
+                <th data-sort="tipo" class="${sortClass('tipo')}">Tipo</th>
+                <th data-sort="meta" class="${sortClass('meta')}" style="text-align:right">Meta</th>
+                <th data-sort="inscritos" class="${sortClass('inscritos')}" style="text-align:right">Inscritos</th>
+                <th data-sort="cumpMeta" class="${sortClass('cumpMeta')}" style="text-align:center">% Cump.</th>
+                <th data-sort="falta100" class="${sortClass('falta100')}" style="text-align:right">Falta 100%</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ================== ACTUALIZACIÓN DE DATOS ==================
+const PASSWORD = 'Lottus_2026';
+const STORAGE_KEY = 'lottus_dashboard_data_v1';
+const STORAGE_META_KEY = 'lottus_dashboard_meta_v1';
+
+// ============== URL REMOTA (Power Automate -> GitHub) ==============
+// Pega aquí la URL pública del JSON generado por tu flow de Power Automate.
+// Ejemplo: 'https://raw.githubusercontent.com/<usuario>/<repo>/main/data.json'
+// Si la dejas vacía o como 'PEGA_AQUI_LA_URL', el HTML simplemente usará los datos embebidos.
+const REMOTE_DATA_URL = 'PEGA_AQUI_LA_URL';
+
+// Estado de la última carga remota
+let remoteDataState = {
+  loaded: false,
+  url: null,
+  fetchedAt: null,
+  lastUpdate: null,  // del JSON remoto, si trae lastUpdate
+  error: null,
+};
+
+// Guarda copia profunda de los datos originales (los embebidos en el HTML).
+// Esto permite restaurarlos si el usuario decide volver atrás.
+const ORIGINAL_DATA = JSON.parse(JSON.stringify(DATA));
+
+// Aplica un nuevo conjunto de datos a la vista (reemplaza DATA, refresca todo)
+function applyData(newData) {
+  DATA.plantel = newData.plantel;
+  DATA.cc_cb   = newData.cc_cb;
+  DATA.ol      = newData.ol;
+  DATA.periods = newData.periods;
+
+  PAGES.plantel.advisors = DATA.plantel;
+  PAGES.cc_cb.advisors   = DATA.cc_cb;
+  PAGES.ol.advisors      = DATA.ol;
+  PAGES.plantel.period   = DATA.periods.plantel;
+  PAGES.cc_cb.period     = DATA.periods.cc_cb;
+  PAGES.ol.period        = DATA.periods.ol;
+
+  document.getElementById('count-plantel').textContent = DATA.plantel.length;
+  document.getElementById('count-cc_cb').textContent   = DATA.cc_cb.length;
+  document.getElementById('count-ol').textContent      = DATA.ol.length;
+}
+
+// Guarda los datos en localStorage para que persistan al recargar
+function saveToLocalStorage(data, meta) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_META_KEY, JSON.stringify(meta));
+    return true;
+  } catch (err) {
+    console.error('No se pudo guardar en localStorage:', err);
+    return false;
+  }
+}
+
+// Carga datos desde localStorage; devuelve null si no hay nada o si falló el parseo
+function loadFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    // Validación básica de estructura
+    if (!parsed || !Array.isArray(parsed.plantel) || !Array.isArray(parsed.cc_cb) || !Array.isArray(parsed.ol)) {
+      return null;
+    }
+    const metaRaw = localStorage.getItem(STORAGE_META_KEY);
+    const meta = metaRaw ? JSON.parse(metaRaw) : {};
+    return { data: parsed, meta };
+  } catch (err) {
+    console.error('Error leyendo localStorage:', err);
+    return null;
+  }
+}
+
+// Limpia los datos guardados y restaura los originales del HTML
+function clearLocalStorage() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_META_KEY);
+  } catch (err) {
+    console.error('No se pudo limpiar localStorage:', err);
+  }
+}
+
+// Muestra u oculta el banner de "datos cargados"
+function updateDataBanner() {
+  const banner = document.getElementById('dataBanner');
+  const meta = (() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_META_KEY) || 'null'); }
+    catch { return null; }
+  })();
+
+  const fmtDateTime = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    const dd = d.getDate();
+    const mm = meses[d.getMonth()];
+    const yy = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2,'0');
+    const mi = String(d.getMinutes()).padStart(2,'0');
+    return `${dd} ${mm} ${yy} · ${hh}:${mi}`;
+  };
+
+  // Limpia clases de variante
+  banner.classList.remove('remote', 'error');
+
+  // PRIORIDAD 1: hay datos manuales en localStorage
+  if (meta && localStorage.getItem(STORAGE_KEY)) {
+    banner.style.display = 'block';
+    document.getElementById('dataBannerTitle').textContent = 'Estás viendo datos cargados manualmente en este navegador';
+    const parts = [];
+    if (meta.fileName) parts.push(`Archivo: <strong>${escapeHtml(meta.fileName)}</strong>`);
+    if (meta.uploadedAt) parts.push(`Cargado el ${fmtDateTime(meta.uploadedAt)}`);
+    if (meta.totalAdvisors) parts.push(`${meta.totalAdvisors} asesores`);
+    document.getElementById('dataBannerMeta').innerHTML = parts.join(' · ');
+    document.getElementById('btnRestoreOriginal').innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      Volver a datos remotos
+    `;
+    return;
+  }
+
+  // PRIORIDAD 2: datos remotos cargados con éxito
+  if (remoteDataState.loaded && !remoteDataState.error) {
+    banner.style.display = 'block';
+    banner.classList.add('remote');
+    document.getElementById('dataBannerTitle').textContent = 'Datos sincronizados automáticamente desde el archivo origen';
+    const parts = [];
+    if (remoteDataState.lastUpdate) {
+      parts.push(`Última actualización: <strong>${fmtDateTime(remoteDataState.lastUpdate)}</strong>`);
+    } else if (remoteDataState.fetchedAt) {
+      parts.push(`Sincronizado: <strong>${fmtDateTime(remoteDataState.fetchedAt)}</strong>`);
+    }
+    document.getElementById('dataBannerMeta').innerHTML = parts.join(' · ') || 'Origen remoto';
+    document.getElementById('btnRestoreOriginal').innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Recargar
+    `;
+    return;
+  }
+
+  // PRIORIDAD 3: error al cargar remoto
+  if (remoteDataState.error) {
+    banner.style.display = 'block';
+    banner.classList.add('error');
+    document.getElementById('dataBannerTitle').textContent = 'No se pudo conectar con el archivo origen';
+    document.getElementById('dataBannerMeta').innerHTML =
+      `Mostrando datos embebidos en el HTML. ${escapeHtml(remoteDataState.error)}`;
+    document.getElementById('btnRestoreOriginal').innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Reintentar
+    `;
+    return;
+  }
+
+  // Sin novedades: ocultar banner
+  banner.style.display = 'none';
+}
+
+// Restaura los datos originales: si hay URL remota configurada, recarga desde ahí.
+// Si no, vuelve a los datos embebidos en el HTML.
+async function restoreOriginalData() {
+  const hasRemote = REMOTE_DATA_URL && REMOTE_DATA_URL !== 'PEGA_AQUI_LA_URL';
+  const hasManual = !!localStorage.getItem(STORAGE_KEY);
+
+  // Si hay datos manuales, confirmar antes de descartarlos
+  if (hasManual) {
+    const msg = hasRemote
+      ? '¿Volver a los datos remotos? Se perderán los datos cargados manualmente.'
+      : '¿Volver a los datos originales? Se perderán los datos cargados desde el archivo.';
+    if (!confirm(msg)) return;
+    clearLocalStorage();
+  }
+
+  // Re-cargar desde URL si está configurada, si no aplicar embebidos
+  if (hasRemote) {
+    await fetchRemoteData({ showSpinner: true });
+  } else {
+    applyData(JSON.parse(JSON.stringify(ORIGINAL_DATA)));
+    remoteDataState.loaded = false;
+    remoteDataState.error = null;
+  }
+  updateDataBanner();
+  switchPage(state.page);
+  showToast(hasRemote ? 'Datos sincronizados desde el archivo origen' : 'Datos restaurados a la versión original', 'info');
+}
+
+// Carga el JSON remoto y aplica los datos. Devuelve true en éxito.
+// opts.silent=true → no muestra spinner ni toast en caso de error (uso inicial)
+async function fetchRemoteData(opts = {}) {
+  const { showSpinner = false, silent = false } = opts;
+  if (!REMOTE_DATA_URL || REMOTE_DATA_URL === 'PEGA_AQUI_LA_URL') {
+    return false;
+  }
+
+  if (showSpinner) {
+    const banner = document.getElementById('dataBanner');
+    const meta = document.getElementById('dataBannerMeta');
+    banner.style.display = 'block';
+    if (meta) meta.innerHTML = '<span class="banner-spinner"></span>Sincronizando con el archivo origen…';
+  }
+
+  try {
+    // Cache-buster para evitar caché del navegador / CDN
+    const url = REMOTE_DATA_URL + (REMOTE_DATA_URL.includes('?') ? '&' : '?') + '_t=' + Date.now();
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+    const remoteData = await resp.json();
+
+    // Validación básica de estructura
+    if (!remoteData || !Array.isArray(remoteData.plantel) ||
+        !Array.isArray(remoteData.cc_cb) || !Array.isArray(remoteData.ol)) {
+      throw new Error('Estructura del JSON no válida');
+    }
+
+    // Si el JSON no trae "periods", usar los originales
+    if (!remoteData.periods) {
+      remoteData.periods = ORIGINAL_DATA.periods;
+    } else {
+      for (const k of ['plantel', 'cc_cb', 'ol']) {
+        if (!remoteData.periods[k]) remoteData.periods[k] = ORIGINAL_DATA.periods[k];
+      }
+    }
+
+    applyData(remoteData);
+    remoteDataState = {
+      loaded: true,
+      url: REMOTE_DATA_URL,
+      fetchedAt: new Date().toISOString(),
+      lastUpdate: remoteData.lastUpdate || null,
+      error: null,
+    };
+    return true;
+  } catch (err) {
+    console.error('Error al cargar datos remotos:', err);
+    remoteDataState = {
+      loaded: false,
+      url: REMOTE_DATA_URL,
+      fetchedAt: new Date().toISOString(),
+      lastUpdate: null,
+      error: err.message || 'Error desconocido',
+    };
+    if (!silent) {
+      showToast('Error al sincronizar: ' + (err.message || 'desconocido'), 'error');
+    }
+    return false;
+  }
+}
+
+// Convierte un valor de celda a fecha YYYY-MM-DD
+function cellToDateStr(v) {
+  if (v === null || v === undefined || v === '') return null;
+  if (v instanceof Date) {
+    const y = v.getFullYear();
+    const m = String(v.getMonth() + 1).padStart(2, '0');
+    const d = String(v.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  if (typeof v === 'number') {
+    // Excel date serial (días desde 1899-12-30)
+    const ms = (v - 25569) * 86400 * 1000;
+    const d = new Date(ms);
+    if (!isNaN(d)) return cellToDateStr(d);
+  }
+  if (typeof v === 'string') {
+    // Intenta parsear ISO o dd/mm/yyyy
+    const isoMatch = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+  }
+  return null;
+}
+
+function num(v) {
+  if (v === null || v === undefined || v === '') return 0;
+  if (typeof v === 'number') return v;
+  const n = parseFloat(v);
+  return isNaN(n) ? 0 : n;
+}
+
+function str(v) {
+  if (v === null || v === undefined) return '';
+  return String(v).trim();
+}
+
+// Lee periodos desde columna Q-R (índices 16-17) de la hoja
+function readPeriods(sheet) {
+  // Convertir hoja a matriz para acceder a celdas por índice
+  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null, raw: false, dateNF: 'yyyy-mm-dd' });
+  const periods = {};
+  // Buscar etiquetas en columna 16 (Q) entre filas 4-12
+  for (let i = 3; i < Math.min(rows.length, 12); i++) {
+    const r = rows[i];
+    if (!r) continue;
+    const label = r[16] ? String(r[16]).trim() : '';
+    const value = r[17];
+    if (!label) continue;
+    if (label === 'Inicio') periods.inicio = cellToDateStr(value);
+    else if (label === 'Fin') periods.fin = cellToDateStr(value);
+    else if (label === 'Corte') periods.corte = cellToDateStr(value);
+    else if (label === 'Días') periods.dias = num(value);
+    else if (label === 'Días a corte') periods.diasACorte = num(value);
+    else if (label === 'Días restantes') periods.diasRestantes = num(value);
+    else if (label === 'Días Intake') periods.diasIntake = num(value);
+  }
+  return periods;
+}
+
+// Lee asesores desde una hoja Cump_*. La estructura: header en fila 4 (índice 3),
+// data desde fila 5 (índice 4). Columnas: A=Operación, B=Asesor, C=Plantel/Supervisor,
+// D=Tipo, E=Meta, F=Inscritos, G=Cump.Meta, H-K=Faltantes 70/80/90/100,
+// L-O=Ventas/día 70/80/90/100
+function readAdvisors(sheet, groupKey) {
+  const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null, raw: true });
+  const advisors = [];
+  for (let i = 4; i < rows.length; i++) {  // skip rows 1-4 (header)
+    const r = rows[i];
+    if (!r || !r[0] || !r[1]) continue;  // Necesita operación y asesor
+    advisors.push({
+      operacion: str(r[0]),
+      asesor: str(r[1]),
+      [groupKey]: str(r[2]),
+      tipo: str(r[3]),
+      meta: num(r[4]),
+      inscritos: num(r[5]),
+      cumpMeta: num(r[6]),
+      falta70: num(r[7]),
+      falta80: num(r[8]),
+      falta90: num(r[9]),
+      falta100: num(r[10]),
+      vpa70: Math.round(num(r[11]) * 100) / 100,
+      vpa80: Math.round(num(r[12]) * 100) / 100,
+      vpa90: Math.round(num(r[13]) * 100) / 100,
+      vpa100: Math.round(num(r[14]) * 100) / 100,
+    });
+  }
+  return advisors;
+}
+
+function processWorkbook(wb) {
+  const required = ['Cump_plantel', 'CumpCC_CB', 'Cump_OL'];
+  const missing = required.filter(s => !wb.SheetNames.includes(s));
+  if (missing.length) {
+    throw new Error('Faltan hojas requeridas: ' + missing.join(', '));
+  }
+
+  const plantel = readAdvisors(wb.Sheets['Cump_plantel'], 'plantel');
+  const cc_cb   = readAdvisors(wb.Sheets['CumpCC_CB'],    'supervisor');
+  const ol      = readAdvisors(wb.Sheets['Cump_OL'],      'supervisor');
+
+  const periods = {
+    plantel: readPeriods(wb.Sheets['Cump_plantel']),
+    cc_cb:   readPeriods(wb.Sheets['CumpCC_CB']),
+    ol:      readPeriods(wb.Sheets['Cump_OL']),
+  };
+
+  // Fallback a periodos originales si falta algún campo
+  for (const k of ['plantel', 'cc_cb', 'ol']) {
+    const p = periods[k];
+    const orig = DATA.periods[k];
+    if (!p.inicio) p.inicio = orig.inicio;
+    if (!p.fin) p.fin = orig.fin;
+    if (!p.corte) p.corte = orig.corte;
+    if (p.dias === undefined || p.dias === null) p.dias = orig.dias;
+    if (p.diasRestantes === undefined || p.diasRestantes === null) p.diasRestantes = orig.diasRestantes;
+  }
+
+  return { plantel, cc_cb, ol, periods };
+}
+
+// ============ UI: MODAL & UPLOAD ============
+const updateModal      = document.getElementById('updateModal');
+const stepPassword     = document.getElementById('stepPassword');
+const stepFile         = document.getElementById('stepFile');
+const passwordInput    = document.getElementById('passwordInput');
+const passwordError    = document.getElementById('passwordError');
+const fileError        = document.getElementById('fileError');
+const fileErrorText    = document.getElementById('fileErrorText');
+const dropZone         = document.getElementById('dropZone');
+const fileSelected     = document.getElementById('fileSelected');
+const fileSelectedName = document.getElementById('fileSelectedName');
+const fileSelectedSize = document.getElementById('fileSelectedSize');
+const fileInput        = document.getElementById('excel-upload');
+const btnProcessFile   = document.getElementById('btnProcessFile');
+const btnProcessFileLabel = document.getElementById('btnProcessFileLabel');
+
+let pendingFile = null;
+
+function openModal() {
+  passwordInput.value = '';
+  passwordError.classList.remove('show');
+  passwordInput.classList.remove('error');
+  pendingFile = null;
+  fileSelected.classList.remove('show');
+  fileError.classList.remove('show');
+  btnProcessFile.disabled = true;
+  stepPassword.classList.add('active');
+  stepFile.classList.remove('active');
+  updateModal.classList.add('show');
+  setTimeout(() => passwordInput.focus(), 100);
+}
+
+function closeModal() {
+  updateModal.classList.remove('show');
+}
+
+function showStepFile() {
+  stepPassword.classList.remove('active');
+  stepFile.classList.add('active');
+}
+
+function validatePassword() {
+  if (passwordInput.value === PASSWORD) {
+    passwordError.classList.remove('show');
+    passwordInput.classList.remove('error');
+    showStepFile();
+  } else {
+    passwordError.classList.add('show');
+    passwordInput.classList.add('error');
+    passwordInput.focus();
+    passwordInput.select();
+  }
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function handleFileSelected(file) {
+  fileError.classList.remove('show');
+  if (!file) return;
+  const lower = file.name.toLowerCase();
+  if (!lower.endsWith('.xlsx') && !lower.endsWith('.xls')) {
+    fileErrorText.textContent = 'Solo se aceptan archivos .xlsx o .xls';
+    fileError.classList.add('show');
+    return;
+  }
+  pendingFile = file;
+  fileSelectedName.textContent = file.name;
+  fileSelectedSize.textContent = formatFileSize(file.size);
+  fileSelected.classList.add('show');
+  btnProcessFile.disabled = false;
+}
+
+async function processSelectedFile() {
+  if (!pendingFile) return;
+  fileError.classList.remove('show');
+  btnProcessFile.disabled = true;
+  btnProcessFileLabel.innerHTML = '<span class="spinner"></span> Procesando…';
+
+  try {
+    const buffer = await pendingFile.arrayBuffer();
+    const wb = XLSX.read(new Uint8Array(buffer), { type: 'array', cellDates: true });
+    const newData = processWorkbook(wb);
+
+    const total = newData.plantel.length + newData.cc_cb.length + newData.ol.length;
+    if (total === 0) {
+      throw new Error('El archivo no contiene asesores. Verifica que las hojas tengan datos.');
+    }
+
+    // Aplicar a la vista
+    applyData(newData);
+
+    // Persistir en localStorage para que sobreviva al recargar
+    const meta = {
+      fileName: pendingFile.name,
+      fileSize: pendingFile.size,
+      uploadedAt: new Date().toISOString(),
+      totalAdvisors: total,
+    };
+    const saved = saveToLocalStorage(newData, meta);
+
+    // Refrescar UI
+    updateDataBanner();
+    switchPage(state.page);
+    closeModal();
+
+    const savedMsg = saved
+      ? `Datos actualizados y guardados en este navegador: ${total} asesores`
+      : `Datos actualizados: ${total} asesores (no se pudieron guardar localmente)`;
+    showToast(savedMsg, saved ? 'success' : 'info');
+  } catch (err) {
+    console.error(err);
+    fileErrorText.textContent = 'Error al procesar el archivo: ' + err.message;
+    fileError.classList.add('show');
+  } finally {
+    btnProcessFile.disabled = false;
+    btnProcessFileLabel.textContent = 'Procesar archivo';
+  }
+}
+
+function showToast(msg, type = 'info') {
+  const toast = document.getElementById('toast');
+  const iconMap = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    error:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    info:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  };
+  toast.className = 'toast ' + type;
+  toast.innerHTML = (iconMap[type] || iconMap.info) + '<span>' + msg + '</span>';
+  toast.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
+}
+
+// ============ Event listeners ============
+document.getElementById('btnUpdateData').addEventListener('click', openModal);
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('btnCancelPassword').addEventListener('click', closeModal);
+document.getElementById('btnCancelFile').addEventListener('click', closeModal);
+document.getElementById('btnValidatePassword').addEventListener('click', validatePassword);
+document.getElementById('btnProcessFile').addEventListener('click', processSelectedFile);
+
+passwordInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); validatePassword(); }
+});
+passwordInput.addEventListener('input', () => {
+  passwordError.classList.remove('show');
+  passwordInput.classList.remove('error');
+});
+updateModal.addEventListener('click', (e) => {
+  if (e.target === updateModal) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && updateModal.classList.contains('show')) closeModal();
+});
+
+dropZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files && e.target.files[0]) handleFileSelected(e.target.files[0]);
+});
+['dragenter', 'dragover'].forEach(ev => {
+  dropZone.addEventListener(ev, (e) => {
+    e.preventDefault(); e.stopPropagation();
+    dropZone.classList.add('dragover');
+  });
+});
+['dragleave', 'drop'].forEach(ev => {
+  dropZone.addEventListener(ev, (e) => {
+    e.preventDefault(); e.stopPropagation();
+    dropZone.classList.remove('dragover');
+  });
+});
+dropZone.addEventListener('drop', (e) => {
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+    handleFileSelected(e.dataTransfer.files[0]);
+  }
+});
+
+// Botón "Volver a datos originales"
+document.getElementById('btnRestoreOriginal').addEventListener('click', restoreOriginalData);
+
+// Al cargar la página: prioridad → manual (localStorage) → remoto (URL) → embebido
+async function bootstrapData() {
+  // Prioridad 1: datos manuales en localStorage
+  const stored = loadFromLocalStorage();
+  if (stored && stored.data) {
+    try {
+      DATA.plantel = stored.data.plantel;
+      DATA.cc_cb   = stored.data.cc_cb;
+      DATA.ol      = stored.data.ol;
+      DATA.periods = stored.data.periods;
+      PAGES.plantel.advisors = DATA.plantel;
+      PAGES.cc_cb.advisors   = DATA.cc_cb;
+      PAGES.ol.advisors      = DATA.ol;
+      PAGES.plantel.period   = DATA.periods.plantel;
+      PAGES.cc_cb.period     = DATA.periods.cc_cb;
+      PAGES.ol.period        = DATA.periods.ol;
+      return;  // Ya hay datos, no buscar remoto
+    } catch (err) {
+      console.error('Error aplicando datos guardados:', err);
+      clearLocalStorage();
+    }
+  }
+
+  // Prioridad 2: si hay URL remota configurada, intentar cargarla en silencio
+  const hasRemote = REMOTE_DATA_URL && REMOTE_DATA_URL !== 'PEGA_AQUI_LA_URL';
+  if (hasRemote) {
+    await fetchRemoteData({ silent: true });
+    // Si falla, los datos embebidos en DATA permanecen → la vista funciona igual
+  }
+}
+
+// Inicialización: bootstrap async, luego init() y banner
+(async () => {
+  await bootstrapData();
+  init();
+  updateDataBanner();
+
+  // Wire up restore button (después de init para asegurar que existe)
+  // Nota: ya está hecho arriba, pero por si acaso lo aseguramos
+})();
+</script>
+</body>
+</html>
